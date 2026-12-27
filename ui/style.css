@@ -97,3 +97,15 @@ input[aria-invalid="true"] { border-style: dashed; border-color: var(--muted); }
 .nav:hover{background:var(--surface-2);color:var(--text)}
 .version{color:var(--muted);font-size:11px;border:1px solid var(--border);border-radius:99px;padding:3px 10px;margin-right:10px}
 .inbar.on svg{fill:currentColor}
+/* Ruch: krótki, fizyczny, bez odbijania */
+.tab{transition:background-color .16s ease,color .16s ease,transform .16s ease;animation:tab-in .22s ease-out}
+@keyframes tab-in{from{opacity:0;transform:translateY(3px) scale(.98)}}
+.tab:active{transform:scale(.985)}
+.nav,.inbar,.flat,.tab-close{transition:background-color .14s ease,color .14s ease,transform .1s ease}
+.nav:active,.inbar:active,.flat:active{transform:scale(.92)}
+form{transition:border-color .18s ease,box-shadow .18s ease}
+form:focus-within{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
+.menu-panel{animation:menu-in .2s cubic-bezier(.2,.9,.25,1)}
+body{animation:chrome-in .35s ease-out}
+@keyframes chrome-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -33,3 +33,12 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--primary); }
 .tiles > *:nth-child(4) { animation-delay: .21s; } .tiles > *:nth-child(5) { animation-delay: .28s; }
 @keyframes tile-in { from { opacity: 0; transform: translateY(14px); } }
 .tiles a:hover i { box-shadow: 0 10px 28px rgba(255,255,255,.14); }
+.hero img{animation:hero-in 1.1s ease-out both}
+@keyframes hero-in{from{opacity:0;transform:scale(1.035)}}
+h1{animation:title-in .8s .12s ease-out both}
+@keyframes title-in{from{opacity:0;letter-spacing:.16em}}
+#search{animation:fade-in .7s .22s ease-out both}
+.clock{animation:fade-in .8s .3s ease-out both}
+.tiles i{transition:transform .18s cubic-bezier(.2,.9,.25,1),background-color .18s,border-color .18s}
+.tiles a:hover i{transform:translateY(-3px);border-color:rgba(255,255,255,.22);box-shadow:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
