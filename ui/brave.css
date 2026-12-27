@@ -1,0 +1,8 @@
+#kPanel{position:fixed;top:88px;right:0;bottom:0;width:320px;box-sizing:border-box;overflow:auto;padding:16px;background:rgba(16,16,18,.94);border-left:1px solid rgba(255,255,255,.12);color:#eee;font:13px system-ui}
+#kPanel[hidden]{display:none}
+#kPanel h2{font-size:13px;margin:18px 0 8px}
+#kPanel label{display:flex;justify-content:space-between;padding:7px 0}
+#kPanel button,#kPanel textarea{background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 10px;margin:2px 0}
+#kPanel textarea{width:100%;box-sizing:border-box;height:90px}
+#kPanel .item{display:flex;gap:6px}
+#kPanel .item button:first-child{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}

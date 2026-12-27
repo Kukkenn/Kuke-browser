@@ -19,6 +19,7 @@ const ENGINES = {
   google: ["Google", "https://www.google.com/search?q="],
   duck: ["DuckDuckGo", "https://duckduckgo.com/?q="],
   bing: ["Bing", "https://www.bing.com/search?q="],
+  brave: ["Brave Search", "https://search.brave.com/search?q="],
 };
 function setEngine(key) {
   const id = ENGINES[key] ? key : "google";
