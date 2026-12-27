@@ -29,6 +29,9 @@
     "allow-clear-browsing-data",
     "allow-find-in-page",
     "allow-list-closed-tabs",
-    "allow-reopen-tab"
+    "allow-reopen-tab",
+    "allow-reader-mode",
+    "allow-shields-get",
+    "allow-shields-set"
   ]
 }
