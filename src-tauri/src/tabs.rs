@@ -44,11 +44,16 @@ struct TabList {
     last_id: u32,
 }
 
+/// Układ: szerokość paska pionowego, para w split view i proporcja
+#[derive(Default, Clone, Copy)]
+struct View { side: f64, pair: Option<(u32, u32)>, ratio: f64 }
+
 pub struct Tabs {
     list: Mutex<TabList>,
     /// Kolejkuje otwieranie/zamykanie/przełączanie; wątek główny nigdy po nią nie sięga
     ops: Mutex<()>,
     menu_open: Mutex<bool>,
+    view: Mutex<View>,
     token: String,
 }
 
@@ -60,6 +65,7 @@ impl Default for Tabs {
             list: Mutex::default(),
             ops: Mutex::default(),
             menu_open: Mutex::default(),
+            view: Mutex::default(),
             token: format!("t{token:016x}"),
         }
     }
@@ -137,7 +143,7 @@ fn shortcut_script(token: &str) -> String {
     format!(
         r#"addEventListener("keydown", (e) => {{
   if (!e.isTrusted || !e.ctrlKey || e.altKey || e.repeat) return;
-  const action = {{ KeyT: "new", KeyW: "close", Tab: "next", KeyL: "address" }}[e.code];
+  const action = e.shiftKey && e.code === "KeyE" ? "split" : {{ KeyT: "new", KeyW: "close", Tab: "next", KeyL: "address" }}[e.code];
   if (!action) return;
   e.preventDefault();
   location.href = "{SHORTCUT_SCHEME}://{token}/" + action;
@@ -161,6 +167,7 @@ fn run_shortcut(app: &AppHandle, action: String) {
             "close" => close(&app, active),
             "next" => next.map_or(Ok(()), |id| switch(&app, id)),
             "address" => focus_address(&app),
+            "split" => app.emit_to(CHROME_LABEL, "toggle-split", ()).map_err(err),
             _ => Ok(()),
         };
         if let Err(e) = result {
@@ -174,19 +181,53 @@ fn focus_address(app: &AppHandle) -> Result<(), String> {
     app.emit_to(CHROME_LABEL, "focus-address", ()).map_err(err)
 }
 
-/// Pokazuje kartę `id` i ukrywa pozostałe
-fn show_only(app: &AppHandle, id: u32) -> Result<(), String> {
-    let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
-        .tabs
-        .iter()
-        .map(|t| t.id)
-        .collect();
-    let active = webview(app, &label(id))?;
-    active.show().map_err(err)?;
-    for other in ids.into_iter().filter(|other| *other != id) {
-        webview(app, &label(other))?.hide().map_err(err)?;
+fn visible(app: &AppHandle, id: u32) -> Vec<u32> {
+    match lock(&app.state::<Tabs>().view).pair {
+        Some((l, r)) if id == l || id == r => vec![l, r],
+        _ => vec![id],
     }
-    active.set_focus().map_err(err)
+}
+
+/// Pokazuje kartę `id` (lub parę split view) i ukrywa pozostałe
+fn show_only(app: &AppHandle, id: u32) -> Result<(), String> {
+    let ids: Vec<u32> = lock(&app.state::<Tabs>().list).tabs.iter().map(|t| t.id).collect();
+    let shown = visible(app, id);
+    layout(&main_window(app)?)?;
+    for other in ids {
+        let view = webview(app, &label(other))?;
+        if shown.contains(&other) { view.show().map_err(err)?; } else { view.hide().map_err(err)?; }
+    }
+    webview(app, &label(id))?.set_focus().map_err(err)
+}
+
+#[tauri::command]
+pub async fn set_view(app: AppHandle, side: f64, split: Option<(u32, u32)>, ratio: f64) -> Result<(), String> {
+    let state = app.state::<Tabs>();
+    let _ops = lock(&state.ops);
+    let active = {
+        let mut list = lock(&state.list);
+        let has = |id| list.tabs.iter().any(|t| t.id == id);
+        let pair = split.filter(|&(l, r)| l != r && has(l) && has(r));
+        *lock(&state.view) = View { side: side.clamp(0.0, 320.0), pair, ratio: ratio.clamp(0.2, 0.8) };
+        if let Some((l, r)) = pair {
+            if list.active != l && list.active != r { list.active = l; }
+        }
+        list.active
+    };
+    show_only(&app, active)?;
+    emit_tabs(&app);
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn open_tab_url(app: AppHandle, url: String) -> Result<u32, String> {
+    let url = Url::parse(&url).map_err(|e| e.to_string())?;
+    if !matches!(url.scheme(), "http" | "https") {
+        return Err("unsupported scheme".into());
+    }
+    open(&app, Some(url))?;
+    let id = lock(&app.state::<Tabs>().list).active;
+    Ok(id)
 }
 
 /// Nowa karta; `None` to lokalna nowa karta z fokusem w polu adresu
@@ -248,6 +289,9 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
     );
     match added {
         Ok(view) => {
+            if let Err(e) = crate::passwords::attach(app, &view) {
+                eprintln!("passwords attach failed: {e}");
+            }
             if let Err(e) = crate::shields::attach(app, &view) {
                 eprintln!("shields attach failed: {e}");
             }
@@ -310,6 +354,10 @@ pub fn close(app: &AppHandle, id: u32) -> Result<(), String> {
             return main_window(app)?.close().map_err(err);
         }
         let removed = list.tabs.remove(index);
+        {
+            let mut view = lock(&state.view);
+            if view.pair.is_some_and(|(l, r)| l == id || r == id) { view.pair = None; }
+        }
         drop(list);
         remember_closed(app, removed.title, removed.url);
         let mut list = lock(&state.list);
@@ -336,26 +384,27 @@ pub fn set_menu_open(app: &AppHandle, open: bool) -> Result<(), String> {
 pub fn layout(window: &Window) -> Result<(), String> {
     let app = window.app_handle();
     let size = logical_size(window)?;
+    let view = *lock(&app.state::<Tabs>().view);
     let top = chrome_height(app);
     if size.width <= 0.0 || size.height <= top {
         return Ok(());
     }
-    let chrome_h = if menu_open(app) { size.height } else { top };
-    webview(app, CHROME_LABEL)?
-        .set_size(LogicalSize::new(size.width, chrome_h))
-        .map_err(err)?;
-    let tab_w = if menu_open(app) { (size.width - MENU_WIDTH).max(0.0) } else { size.width };
-    let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
-        .tabs
-        .iter()
-        .map(|t| t.id)
-        .collect();
+    let menu = menu_open(app);
+    let chrome_h = if menu || view.side > 0.0 || view.pair.is_some() { size.height } else { top };
+    webview(app, CHROME_LABEL)?.set_size(LogicalSize::new(size.width, chrome_h)).map_err(err)?;
+    let width = (size.width - view.side - if menu { MENU_WIDTH } else { 0.0 }).max(0.0);
+    let ids: Vec<u32> = lock(&app.state::<Tabs>().list).tabs.iter().map(|t| t.id).collect();
     for id in ids {
         // Karta w trakcie tworzenia może jeszcze nie istnieć
         if let Some(tab) = app.get_webview(&label(id)) {
-            tab.set_position(LogicalPosition::new(0.0, top)).map_err(err)?;
-            tab.set_size(LogicalSize::new(tab_w, size.height - top))
-                .map_err(err)?;
+            let cut = width * view.ratio;
+            let (x, w) = match view.pair {
+                Some((l, _)) if id == l => (0.0, (cut - 3.0).max(0.0)),
+                Some((_, r)) if id == r => (cut + 3.0, (width - cut - 3.0).max(0.0)),
+                _ => (0.0, width),
+            };
+            tab.set_position(LogicalPosition::new(view.side + x, top)).map_err(err)?;
+            tab.set_size(LogicalSize::new(w, size.height - top)).map_err(err)?;
         }
     }
     Ok(())

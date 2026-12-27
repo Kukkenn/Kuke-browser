@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod passwords;
 mod shields;
 mod tabs;
 
@@ -123,6 +124,7 @@ fn ui_ready(app: AppHandle, window: Window) {
 fn main() {
     tauri::Builder::default()
         .manage(Tabs::default())
+        .manage(passwords::Vault::default())
         .manage(shields::Shields::default())
         .manage(tabs::MenuState::default())
         .invoke_handler(tauri::generate_handler![
@@ -149,7 +151,19 @@ fn main() {
             tabs::reopen_tab,
             tabs::reader_mode,
             shields::shields_get,
-            shields::shields_set
+            shields::shields_set,
+            tabs::set_view,
+            tabs::open_tab_url,
+            passwords::pw_status,
+            passwords::pw_unlock,
+            passwords::pw_lock,
+            passwords::pw_list,
+            passwords::pw_reveal,
+            passwords::pw_save,
+            passwords::pw_offer,
+            passwords::pw_delete,
+            passwords::pw_fill,
+            passwords::pw_export
         ])
         .setup(|app| {
             let window = WindowBuilder::new(app, WINDOW_LABEL)
@@ -161,7 +175,8 @@ fn main() {
                 .build()?;
 
             window.add_child(
-                WebviewBuilder::new(CHROME_LABEL, WebviewUrl::App("index.html".into())),
+                WebviewBuilder::new(CHROME_LABEL, WebviewUrl::App("index.html".into()))
+                    .disable_drag_drop_handler(),
                 LogicalPosition::new(0.0, 0.0),
                 LogicalSize::new(WINDOW_WIDTH, CHROME_HEIGHT),
             )?;
