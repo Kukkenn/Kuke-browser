@@ -1,11 +1,11 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Aktualizacje</title><link rel="stylesheet" href="page.css"></head>
 <body><h1>Aktualizacje</h1><p class="sub">Kuke Browser</p>
-<div class="card"><span class="badge">Zainstalowano</span><h2 style="margin:14px 0 6px">Wersja 0.1.0</h2>
-<p style="color:var(--muted)">Szkielet, karty, nowa karta z animacjami i menu.</p></div>
+<div class="card"><span class="badge">Zainstalowano</span><h2 class="version-title">Wersja 0.1.0</h2>
+<p class="version-copy">Karty, nowa karta z animacjami i menu.</p></div>
 <div class="card">
-<div class="row"><div>Animacje gwiazd i meteorów<small>Wyłącz, żeby oszczędzać baterię</small></div><button class="switch" data-key="kuke.paused" data-invert="1" role="switch"></button></div>
-<div class="row"><div>Automatyczne aktualizacje<small>Wkrótce</small></div><button class="switch" data-key="kuke.autoupdate" role="switch"></button></div>
+<div class="row"><div id="motion-label">Animacje gwiazd i meteorów<small>Wyłącz, żeby oszczędzać baterię</small></div><button class="switch" data-key="kuke.paused" data-invert="1" role="switch" aria-labelledby="motion-label"></button></div>
+<div class="row"><div id="updates-label">Automatyczne aktualizacje<small>Niedostępne w tej wersji</small></div><button class="switch" type="button" disabled aria-disabled="true" aria-labelledby="updates-label"></button></div>
 </div>
-<div class="card"><h2 style="margin-bottom:12px">Historia wersji</h2>
+<div class="card"><h2 class="changelog-title">Historia wersji</h2>
 <div class="row"><div>0.1.0<small>Karty, nowa karta, menu, zakładki</small></div><span class="badge">Aktualna</span></div></div>
 <script src="page.js"></script></body></html>

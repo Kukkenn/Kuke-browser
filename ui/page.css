@@ -17,4 +17,7 @@ a{color:var(--text)} .empty{color:var(--muted);padding:30px 0}
 .card{animation:card-in .45s ease-out both}.card:nth-of-type(2){animation-delay:.06s}.card:nth-of-type(3){animation-delay:.12s}
 @keyframes card-in{from{opacity:0;transform:translateY(8px)}}
 .switch{transition:background-color .18s ease}.switch::after{transition:left .18s cubic-bezier(.2,.9,.25,1),background-color .18s}
+.version-title{margin:14px 0 6px}
+.version-copy{color:var(--muted)}
+.changelog-title{margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

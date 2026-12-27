@@ -11,12 +11,18 @@ let shownTabId = null;
 async function run(command, args) {
   try {
     await invoke(command, args);
-    address.removeAttribute("aria-invalid");
-    address.title = "";
+    if (command === "navigate") {
+      address.removeAttribute("aria-invalid");
+      address.title = "";
+    }
     return true;
   } catch (error) {
-    address.setAttribute("aria-invalid", "true");
-    address.title = String(error);
+    if (command === "navigate") {
+      address.setAttribute("aria-invalid", "true");
+      address.title = String(error);
+    } else {
+      console.error(`${command} failed`, error);
+    }
     return false;
   }
 }
@@ -45,7 +51,7 @@ function renderTab([id, title, url, active]) {
   const tab = element("div", active ? "tab active" : "tab");
   tab.setAttribute("role", "tab");
   tab.setAttribute("aria-selected", String(active));
-  tab.tabIndex = 0;
+  tab.tabIndex = active ? 0 : -1;
   tab.title = title || url;
 
   const close = element("button", "tab-close", "×");
@@ -60,7 +66,22 @@ function renderTab([id, title, url, active]) {
   tab.append(favicon(url), element("span", "title", title || url), close);
   tab.addEventListener("click", () => run("switch_tab", { id }));
   tab.addEventListener("keydown", (event) => {
-    if (event.target === tab && event.key === "Enter") run("switch_tab", { id });
+    if (event.target !== tab) return;
+    const index = tabs.findIndex((item) => item[0] === id);
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      run("switch_tab", { id });
+    } else if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0
+        : event.key === "End" ? tabs.length - 1
+          : (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      const nextId = tabs[next]?.[0];
+      if (nextId !== undefined) {
+        tabStrip.querySelector(`[data-id="${nextId}"]`)?.focus();
+        run("switch_tab", { id: nextId });
+      }
+    }
   });
   return tab;
 }
@@ -92,9 +113,15 @@ function focusAddress() {
   address.select();
 }
 
+async function findInPage() {
+  const query = prompt("Znajdź na stronie");
+  if (query) await run("find_in_page", { query, backwards: false });
+}
+
 const shortcuts = {
   KeyT: () => run("new_tab"),
   KeyW: () => shownTabId !== null && run("close_tab", { id: shownTabId }),
+  KeyF: findInPage,
   Tab: () => {
     const index = tabs.findIndex((tab) => tab[3]);
     if (index >= 0) run("switch_tab", { id: tabs[(index + 1) % tabs.length][0] });
@@ -103,8 +130,15 @@ const shortcuts = {
 };
 
 addEventListener("keydown", (event) => {
+  if (!event.defaultPrevented && event.ctrlKey && event.shiftKey && event.code === "KeyT" && !event.altKey && !event.repeat) {
+    event.preventDefault();
+    invoke("reopen_tab", { index: 0 }).catch((error) => {
+      address.title = String(error);
+    });
+    return;
+  }
   const action = shortcuts[event.code];
-  if (event.defaultPrevented || !event.ctrlKey || event.altKey || event.repeat || !action) return;
+  if (event.defaultPrevented || !event.ctrlKey || event.altKey || event.shiftKey || event.repeat || !action) return;
   event.preventDefault();
   action();
 });
@@ -127,12 +161,16 @@ address.addEventListener("focus", () => address.select());
 async function start() {
   await listen("tabs-changed", ({ payload }) => render(payload));
   await listen("focus-address", focusAddress);
+  await listen("find-in-page", findInPage);
   await listen("history-add", ({ payload }) => {
     try {
-      const list = JSON.parse(localStorage.getItem("kuke.history") || "[]");
+      const stored = JSON.parse(localStorage.getItem("kuke.history") || "[]");
+      const list = Array.isArray(stored) ? stored : [];
       if (list[0]?.url !== payload) list.unshift({ url: payload, at: Date.now() });
       localStorage.setItem("kuke.history", JSON.stringify(list.slice(0, 500)));
-    } catch {}
+    } catch (error) {
+      console.error("Could not save browsing history", error);
+    }
   });
   await listen("maximized-changed", ({ payload }) => {
     $("maximize").classList.toggle("maximized", payload);
@@ -143,10 +181,17 @@ async function start() {
 
 start();
 
-function bookmarks() { try { return JSON.parse(localStorage.getItem("kuke.bookmarks") || "[]"); } catch { return []; } }
+function bookmarks() {
+  try {
+    const value = JSON.parse(localStorage.getItem("kuke.bookmarks") || "[]");
+    return Array.isArray(value) ? value.filter((entry) => typeof entry === "string") : [];
+  } catch { return []; }
+}
 function refreshBookmark(url) {
   const on = bookmarks().includes(url);
   $("bookmark").classList.toggle("on", on);
+  $("bookmark").setAttribute("aria-pressed", String(on));
+  $("bookmark").title = on ? "Usuń zakładkę" : "Dodaj zakładkę";
 }
 $("bookmark").addEventListener("click", () => {
   const url = address.value.trim(); if (!url) return;
@@ -156,7 +201,13 @@ $("bookmark").addEventListener("click", () => {
   refreshBookmark(url);
 });
 $("copy").addEventListener("click", async () => {
-  if (address.value) await navigator.clipboard.writeText(address.value).catch(() => {});
+  if (address.value) {
+    try {
+      await navigator.clipboard.writeText(address.value);
+    } catch (error) {
+      $("copy").title = String(error);
+    }
+  }
 
 });
 
