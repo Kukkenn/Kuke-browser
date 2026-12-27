@@ -1,28 +1,30 @@
-# Kuke Browser vs Brave: stan po 2. turze (baza d3e8e66, pliki kumulatywne)
+# Kuke Browser: menedżer haseł + grupy/split/karty pionowe (baza 652ae91, komplet)
 
-## Audyt wyjściowy
-Były: karty, historia, zakładki, zoom, find, druk, pełny ekran, przywracanie kart, czyszczenie danych. Nie było blokowania reklam ani wyszukiwania z paska; przypinanie, incognito i pobieranie nie mają komend w Rust.
+## Menedżer haseł (przycisk ⚿)
+- Sejf `passwords.bin` w katalogu danych aplikacji: DPAPI z dodatkową entropią z hasła głównego (Argon2id). Poza Windows odmawia zapisu.
+- Lista, wyszukiwarka, dodawanie/edycja, usuwanie, pokaż/kopiuj, generator, import/eksport CSV (`url,username,password`; eksport do Pobranych po ponownym haśle).
+- Po wysłaniu formularza pojawia się ⚿•; zapis i wypełnienie tylko po kliknięciu.
+- Tylko `https`, dokładny origin, sprawdzany w Rust i ponownie na stronie.
+- Blokada po 5 minutach bez użycia sejfu.
 
-## Wdrożone
-- Tarcze (przycisk ⛨): blokada 28 domen reklam/trackerów (403), licznik na kartę, przełączniki zapamiętywane per domena.
-- Fingerprinting (podstawowy: liczba rdzeni, pamięć, opis GPU), ukrywanie popularnych okien cookies (nie klika zgody ani odmowy), blokada skryptów, odmowa kamery, mikrofonu, lokalizacji i powiadomień.
-- Lista „Do przeczytania” (same adresy, bez offline), eksport/import JSON.
-- Brave Search, czyszczenie parametrów śledzących i przekierowań (pasek adresu), tryb czytania, tłumaczenie.
-- Poprawki: błąd kompilacji w `tabs.rs` (był w repo); odczyt wybranej wyszukiwarki (błąd z 1. tury).
+## Grupy, split, karty pionowe
+Jak w poprzedniej turze: prawy przycisk lub przeciąganie (grupy), ◫ / Ctrl+Shift+E (split), ▯ i ⇔ (pion).
 
 ## Testy
-- `cargo check --target x86_64-pc-windows-gnu`: przechodzi (tymczasowa ikona zastępcza). MSVC niesprawdzony.
-- JS: `node --check`, 8 asercji adresów, reader w jsdom, import kopii.
-- Testu jednostkowego w `shields.rs` nie uruchomiono. Aplikacji nie uruchamiano.
+`cargo check --target x86_64-pc-windows-gnu` przechodzi; `node --check`; generator i CSV w Node; panel haseł w jsdom z atrapą Tauri. DPAPI, przechwytywanie i autouzupełnianie **nie były uruchomione**. MSVC niesprawdzony.
 
-## Do sprawdzenia na Windows
-`cargo test`, `cargo run`; potem licznik na portalu z reklamami, przełączniki po restarcie, panel przy zmianie rozmiaru okna.
+## Sprawdź na Windows (na testowych hasłach)
+1. Utworzenie sejfu, restart, złe i dobre hasło.
+2. Propozycja zapisu i wypełnienie na prawdziwym formularzu; brak przycisku na innej domenie.
+3. Konsola strony po wysłaniu formularza: handler Tauri też dostaje tę wiadomość i powinien ją odrzucić bez wypisywania treści.
+4. Blokada po 5 minutach, import i eksport.
 
-## Ograniczenia
-- Lista domen jest krótka, to nie odpowiednik EasyList.
-- „Blokuj skrypty” wyłącza na tej stronie także skróty Ctrl z treści strony.
-- Pierwsze żądania karty otwieranej od razu z adresem mogą ominąć Tarcze.
-- Istniejące „wyczyść dane” może usuwać też zakładki i historię (localStorage). Zrób najpierw eksport.
-
-## Nie zrobione
-Grupy kart, karty pionowe, split view, asystent AI, czyszczenie przy zamknięciu, blokada autoplay, ciasteczka firm trzecich (brak przełącznika, bo nie działałby pewnie per domena), playlist, import HTML, hasła. VPN, Tor, Wallet, Rewards, IPFS: wymagają osobnej infrastruktury.
+## Ograniczenia bezpieczeństwa
+- Nie chroni przed złośliwym programem działającym na Twoim koncie (keylogger, odczyt pamięci).
+- Klucz i hasła nie są zerowane w pamięci; przechwycone, niezatwierdzone hasło leży w niej do decyzji lub zamknięcia.
+- Skrypt na stronie (także wstrzyknięty) widzi wypełnione hasło i może podsunąć fałszywą propozycję zapisu dla własnej domeny. Przy zapisie sprawdź domenę i login.
+- Schowek czyszczony po 30 s, ale historia schowka Windows (Win+V) może zachować kopię.
+- CSV jest jawnym tekstem.
+- Bez hasła głównego sejfu nie da się odzyskać; DPAPI wiąże go też z kontem Windows. Zmiany hasła głównego jeszcze nie ma.
+- Nie wykrywa logowań w ramkach, dwuetapowych formularzy ani wysyłki bez zdarzenia `submit`; nie działa przy blokadzie skryptów.
+- Zarządzanie jest w panelu bocznym, nie w osobnej karcie, żeby strony nie miały dostępu do komend.
