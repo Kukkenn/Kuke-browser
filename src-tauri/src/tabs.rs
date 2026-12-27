@@ -267,6 +267,8 @@ pub fn open_page(app: &AppHandle, page: &str) -> Result<(), String> {
         "history" => "history.html",
         "bookmarks" => "bookmarks.html",
         "settings" => "settings.html",
+        "help" => "help.html",
+        "about" => "about.html",
         _ => return Err(format!("unknown page {page}")),
     };
     open_file(app, file)
@@ -300,7 +302,10 @@ pub fn close(app: &AppHandle, id: u32) -> Result<(), String> {
             drop(list);
             return main_window(app)?.close().map_err(err);
         }
-        list.tabs.remove(index);
+        let removed = list.tabs.remove(index);
+        drop(list);
+        remember_closed(app, removed.title, removed.url);
+        let mut list = lock(&state.list);
         if list.active == id {
             list.active = list.tabs[index.min(list.tabs.len() - 1)].id;
         }
@@ -347,4 +352,143 @@ pub fn layout(window: &Window) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+// ===== MENU ACTIONS: wklej od tego miejsca =====
+use tauri::Manager as _;
+
+const ZOOM_STEPS: [u32; 16] = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400];
+const CLOSED_LIMIT: usize = 25;
+
+#[derive(Clone)]
+pub struct ClosedTab {
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(Default)]
+pub struct MenuState {
+    zoom: std::sync::Mutex<std::collections::HashMap<String, u32>>,
+    closed: std::sync::Mutex<Vec<ClosedTab>>,
+}
+
+// ADAPTER 1 (ZAŁOŻENIE): zwróć etykietę webview aktywnej karty z Twojego `Tabs`.
+fn active_label(app: &tauri::AppHandle) -> Option<String> {
+    Some(label(lock(&app.state::<Tabs>().list).active))
+}
+
+// ADAPTER 2 (ZAŁOŻENIE): otwórz nową kartę z adresem, tą samą drogą co `new_tab`.
+fn open_url(app: &tauri::AppHandle, url: tauri::Url) -> Result<(), String> {
+    open(app, Some(url))
+}
+
+fn menu_active_webview(app: &tauri::AppHandle) -> Result<tauri::Webview, String> {
+    let label = active_label(app).ok_or("no active tab")?;
+    app.get_webview(&label).ok_or_else(|| "tab webview not found".into())
+}
+
+/// delta > 0 powiększa, < 0 pomniejsza, 0 resetuje. Zwraca procent.
+#[tauri::command]
+pub async fn zoom_step(app: tauri::AppHandle, delta: i32) -> Result<u32, String> {
+    let webview = menu_active_webview(&app)?;
+    let state = app.state::<MenuState>();
+    let mut zoom = state.zoom.lock().map_err(|e| e.to_string())?;
+    let current = zoom.get(webview.label()).copied().unwrap_or(100);
+    let next = match delta.signum() {
+        1 => ZOOM_STEPS.iter().copied().find(|&s| s > current).unwrap_or(400),
+        -1 => ZOOM_STEPS.iter().rev().copied().find(|&s| s < current).unwrap_or(25),
+        _ => 100,
+    };
+    webview.set_zoom(f64::from(next) / 100.0).map_err(|e| e.to_string())?;
+    zoom.insert(webview.label().to_string(), next);
+    Ok(next)
+}
+
+#[tauri::command]
+pub async fn toggle_fullscreen(app: tauri::AppHandle) -> Result<bool, String> {
+    let window = app.get_window(WINDOW_LABEL).ok_or("main window not found")?;
+    let next = !window.is_fullscreen().map_err(|e| e.to_string())?;
+    window.set_fullscreen(next).map_err(|e| e.to_string())?;
+    Ok(next)
+}
+
+#[tauri::command]
+pub async fn print_page(app: tauri::AppHandle) -> Result<(), String> {
+    menu_active_webview(&app)?.print().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn open_devtools(app: tauri::AppHandle) -> Result<(), String> {
+    #[cfg(any(debug_assertions, feature = "devtools"))]
+    {
+        menu_active_webview(&app)?.open_devtools();
+        Ok(())
+    }
+    #[cfg(not(any(debug_assertions, feature = "devtools")))]
+    {
+        let _ = app;
+        Err("devtools disabled in this build".into())
+    }
+}
+
+#[tauri::command]
+pub async fn clear_browsing_data(app: tauri::AppHandle) -> Result<(), String> {
+    menu_active_webview(&app)?.clear_all_browsing_data().map_err(|e| e.to_string())
+}
+
+fn js_string(value: &str) -> String {
+    let escaped: String = value.chars().map(|c| format!("\\u{{{:x}}}", u32::from(c))).collect();
+    format!("\"{escaped}\"")
+}
+
+#[tauri::command]
+pub async fn find_in_page(app: tauri::AppHandle, query: String, backwards: bool) -> Result<bool, String> {
+    if query.is_empty() || query.chars().count() > 200 {
+        return Ok(false);
+    }
+    let (tx, mut rx) = tauri::async_runtime::channel::<bool>(1);
+    let js = format!("window.find({}, false, {backwards}, true)", js_string(&query));
+    menu_active_webview(&app)?
+        .eval_with_callback(js, move |result| {
+            let _ = tx.try_send(result == "true");
+        })
+        .map_err(|e| e.to_string())?;
+    rx.recv().await.ok_or_else(|| "no result".into())
+}
+
+/// Wywołaj z `close_tab` PRZED zamknięciem webview.
+pub fn remember_closed(app: &tauri::AppHandle, title: String, url: String) {
+    if !(url.starts_with("https://") || url.starts_with("http://")) || url.starts_with("http://tauri.localhost") {
+        return;
+    }
+    if let Ok(mut closed) = app.state::<MenuState>().closed.lock() {
+        closed.push(ClosedTab { title, url });
+        if closed.len() > CLOSED_LIMIT {
+            closed.remove(0);
+        }
+    }
+}
+
+/// Od najnowszej: (tytuł, url). Indeks 0 = ostatnio zamknięta.
+#[tauri::command]
+pub async fn list_closed_tabs(app: tauri::AppHandle) -> Result<Vec<(String, String)>, String> {
+    let state = app.state::<MenuState>();
+    let closed = state.closed.lock().map_err(|e| e.to_string())?;
+    Ok(closed.iter().rev().map(|t| (t.title.clone(), t.url.clone())).collect())
+}
+
+#[tauri::command]
+pub async fn reopen_tab(app: tauri::AppHandle, index: Option<usize>) -> Result<(), String> {
+    let tab = {
+        let state = app.state::<MenuState>();
+        let mut closed = state.closed.lock().map_err(|e| e.to_string())?;
+        let index = index.unwrap_or(0);
+        if index >= closed.len() {
+            return Ok(());
+        }
+        let position = closed.len() - 1 - index;
+        closed.remove(position)
+    };
+    let url: tauri::Url = tab.url.parse().map_err(|_| "invalid url")?;
+    open_url(&app, url)
 }

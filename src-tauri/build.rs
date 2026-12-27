@@ -14,6 +14,14 @@ fn main() {
         "toggle_maximize",
         "close_window",
         "ui_ready",
+        "zoom_step",
+        "toggle_fullscreen",
+        "print_page",
+        "open_devtools",
+        "clear_browsing_data",
+        "find_in_page",
+        "list_closed_tabs",
+        "reopen_tab",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("failed to run tauri-build");

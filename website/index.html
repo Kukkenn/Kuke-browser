@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuke Browser – przeglądarka dla Windows</title>
+<meta name="description" content="Kuke Browser to ciemna, spokojna przeglądarka dla Windows zbudowana w Rust i Tauri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--s1:#10141b;--s2:#171c25;--line:rgba(255,255,255,.09);--text:#f2f4f7;--muted:#aab3c0;--cta:#eceef1;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--text);font:16px/1.65 Manrope,"Segoe UI",sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--cta);outline-offset:3px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header{position:sticky;top:0;z-index:20;background:rgba(7,9,13,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{height:64px;display:flex;align-items:center;gap:28px;font-size:14px;color:var(--muted)}
+nav a:hover,nav button:hover{color:var(--text)}
+.brand{font:600 15px Unbounded,sans-serif;color:var(--text);margin-right:auto}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--cta);color:var(--bg);font-weight:700;border-radius:999px;padding:15px 28px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(236,238,241,.18)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+
+.hero{position:relative;min-height:min(760px,92vh);display:flex;align-items:center}
+.hero-art{position:absolute;right:0;bottom:0;height:100%;width:52%;object-fit:contain;object-position:bottom right;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 80%,transparent);mask-composite:intersect}
+.hero-copy{position:relative;max-width:640px}
+h1{font:600 clamp(58px,11vw,132px)/.98 Unbounded,sans-serif;letter-spacing:-.04em}
+h1 span{display:block}
+h1 span+span{font-weight:400;font-size:.52em;margin-top:.25em;color:var(--muted)}
+.lead{color:var(--muted);font-size:19px;max-width:440px;margin:28px 0 36px}
+.hint{display:block;margin-top:14px;font-size:13px;color:var(--muted)}
+
+section{padding-block:96px}
+h2{font:400 clamp(28px,4vw,42px)/1.2 Unbounded,sans-serif;letter-spacing:-.02em;margin-bottom:20px}
+.sub{color:var(--muted);max-width:56ch;margin-bottom:44px}
+
+/* browser mockup */
+.win{position:relative;background:var(--s1);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6);font-size:13px}
+.tabs{height:40px;display:flex;align-items:flex-end;gap:4px;padding-inline:10px}
+.tab{height:32px;width:170px;padding:0 14px;text-align:left;border-radius:9px 9px 0 0;color:var(--muted);white-space:nowrap;overflow:hidden}
+.tab.on{background:var(--s2);color:var(--text)}
+.bar{height:48px;background:var(--s2);display:flex;align-items:center;gap:14px;padding-inline:14px;color:var(--muted)}
+.url{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 16px;white-space:nowrap;overflow:hidden}
+.view{position:relative;height:440px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden}
+.moon{position:absolute;top:40px;right:12%;width:54px;height:54px;border-radius:50%;box-shadow:inset -14px 6px 0 var(--cta);filter:drop-shadow(0 0 16px rgba(236,238,241,.5));animation:glow 5s ease-in-out infinite}
+.view strong{font:600 clamp(24px,4vw,40px) Unbounded,sans-serif}
+.search{width:min(440px,84%);padding:13px 22px;border:1px solid var(--line);border-radius:999px;background:var(--s1);color:var(--muted)}
+.tiles{display:flex;gap:14px}
+.tiles div{width:76px;padding:14px 0;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--s1);color:var(--muted);transition:.2s}
+.tiles div:hover{transform:translateY(-3px);color:var(--text);box-shadow:0 0 24px rgba(255,255,255,.1)}
+.drawer{position:absolute;top:88px;bottom:0;right:0;width:250px;padding:10px;background:rgba(16,20,27,.78);backdrop-filter:blur(18px);border-left:1px solid var(--line);transform:translateX(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s;overflow:auto}
+.drawer.open{transform:none;visibility:visible}
+.drawer p{padding:8px 12px;border-radius:8px;display:flex;justify-content:space-between}
+.drawer p:hover{background:var(--s2)}
+.drawer kbd{font:inherit;color:var(--muted)}
+
+/* features */
+.features{display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+.feat{display:grid;grid-template-columns:28px 1fr;gap:18px;padding:28px 0;border-top:1px solid var(--line)}
+.feat svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:18px}
+.feat p{color:var(--muted)}
+
+.split{display:grid;grid-template-columns:1fr 2fr;gap:48px;border-top:1px solid var(--line)}
+dl{display:grid;grid-template-columns:160px 1fr;gap:12px 24px}
+dt{color:var(--muted)}
+ul{padding-left:18px}
+li{margin-bottom:8px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:18px 0;font-weight:700}
+details p{color:var(--muted);padding-bottom:18px}
+.end{text-align:center}
+footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:14px}
+@keyframes glow{50%{filter:drop-shadow(0 0 30px rgba(236,238,241,.8))}}
+.paused .moon{animation-play-state:paused}
+@media(max-width:800px){
+  nav a:not(.brand){display:none}
+  .hero{flex-direction:column;justify-content:flex-end;padding-top:40px}
+  .hero-art{position:static;width:100%;height:380px;order:2;object-position:bottom center}
+  .features,.split{grid-template-columns:1fr}
+  .split{gap:12px}
+  .tab{width:120px}
+  dl{grid-template-columns:1fr;gap:2px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<header>
+  <nav class="wrap" aria-label="Główna">
+    <a class="brand" href="#top">Kuke</a>
+    <a href="#features">Funkcje</a>
+    <a href="#requirements">Wymagania</a>
+    <a href="#changelog">Zmiany</a>
+    <a href="#faq">FAQ</a>
+    <button id="motion" type="button" aria-pressed="false">Zatrzymaj animacje</button>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero wrap">
+    <div class="hero-copy">
+      <h1><span>Kuke</span><span>Browser</span></h1>
+      <p class="lead">Ciemna, spokojna przeglądarka dla Windows. Twoje karty pod nocnym niebem, bez krzykliwych kolorów.</p>
+      <a class="btn download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l8-1v7H3zm9-1 9-1v8h-9zM3 13h8v7l-8-1zm9 0h9v8l-9-1z"/></svg>Pobierz na Windows</a>
+      <span class="hint">Wersja 0.1.0 dla Windows 10 i 11</span>
+    </div>
+    <img class="hero-art" src="assets/hero.png" alt="Białowłosa bohaterka Kuke Browser" onerror="this.hidden=true">
+  </div>
+
+  <section class="wrap" aria-labelledby="preview-title">
+    <h2 id="preview-title">Nowa karta, która nie męczy oczu</h2>
+    <p class="sub">To działająca makieta. Przełącz kartę albo otwórz menu przyciskiem po prawej.</p>
+    <div class="win">
+      <div class="tabs">
+        <button class="tab on" data-title="Kuke" data-url="Wpisz adres lub wyszukaj">Nowa karta</button>
+        <button class="tab" data-title="Zakładki" data-url="kuke: zakładki">Zakładki</button>
+        <button class="tab" data-title="Historia" data-url="kuke: historia">Historia</button>
+      </div>
+      <div class="bar">
+        <span aria-hidden="true">←  →  ↻</span>
+        <span class="url" id="url">Wpisz adres lub wyszukaj</span>
+        <span aria-hidden="true">☆</span>
+        <button id="menu" type="button" aria-label="Menu" aria-expanded="false">☰</button>
+      </div>
+      <div class="view">
+        <i class="moon" aria-hidden="true"></i>
+        <strong id="view-title">Kuke</strong>
+        <div class="search">Szukaj w sieci</div>
+        <div class="tiles"><div>GitHub</div><div>YouTube</div><div>Wiki</div></div>
+      </div>
+      <div class="drawer" id="drawer">
+        <p>Nowa karta <kbd>Ctrl+T</kbd></p>
+        <p>Nowe okno incognito</p>
+        <p>Zakładki</p>
+        <p>Historia <kbd>Ctrl+H</kbd></p>
+        <p>Pobrane <kbd>Ctrl+J</kbd></p>
+        <p>Znajdź na stronie <kbd>Ctrl+F</kbd></p>
+        <p>Drukuj <kbd>Ctrl+P</kbd></p>
+        <p>Ustawienia</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="features">
+    <h2>Wszystko, czego używasz codziennie</h2>
+    <p class="sub">Znajome funkcje w miejscach, w których szukasz ich odruchowo.</p>
+    <div class="features">
+      <article class="feat"><svg viewBox="0 0 24 24"><path d="M3 19V7h6l2 3h10v9z"/></svg><div><h3>Karty</h3><p>Otwieraj, zamykaj i przywracaj zamknięte karty bez gubienia wątku.</p></div></article>
+      <article class="feat"><svg viewBox="0 0 24 24"><path d="M3 11h18M6 11l2-6h8l2 6"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="17" r="3"/><path d="M10 17h4"/></svg><div><h3>Incognito</h3><p>Osobne okno, które nie zapisuje historii na Twoim komputerze.</p></div></article>
+      <article class="feat"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div><h3>Zakładki</h3><p>Jedno kliknięcie gwiazdki i strona czeka na później.</p></div></article>
+      <article class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><div><h3>Historia</h3><p>Pogrupowana po dniach. Usuwasz pojedyncze wpisy albo wszystko.</p></div></article>
+      <article class="feat"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg><div><h3>Pobrane</h3><p>Pliki z sieci zebrane na jednej liście.</p></div></article>
+      <article class="feat"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><div><h3>Menu</h3><p>Powiększenie, pełny ekran, drukowanie, szukanie i narzędzia w jednym panelu.</p></div></article>
+    </div>
+  </section>
+
+  <section class="wrap split" id="requirements">
+    <h2>Wymagania</h2>
+    <dl>
+      <dt>System</dt><dd>Windows 10 (1809 lub nowszy) albo Windows 11, 64-bit</dd>
+      <dt>Silnik</dt><dd>Microsoft Edge WebView2 Runtime</dd>
+      <dt>Pamięć RAM</dt><dd>co najmniej 4 GB</dd>
+      <dt>Uprawnienia</dt><dd>zwykłe konto, instalacja bez administratora</dd>
+    </dl>
+  </section>
+
+  <section class="wrap split" id="changelog">
+    <h2>Zmiany w 0.1.0</h2>
+    <ul>
+      <li>Pierwsze publiczne wydanie.</li>
+      <li>Karty, pasek adresu z kłódką HTTPS, zakładki i historia.</li>
+      <li>Nowa karta z gwiazdami, meteorami i poświatą księżyca.</li>
+      <li>Boczne menu z rozmyciem.</li>
+    </ul>
+  </section>
+
+  <section class="wrap split" id="faq">
+    <h2>Pytania</h2>
+    <div>
+      <details><summary>Czy to przerobiony Chrome?</summary><p>Nie. Interfejs jest własny, a strony wyświetla WebView2, czyli silnik oparty na Chromium.</p></details>
+      <details><summary>Czy mogę wyłączyć animacje?</summary><p>Tak, w ustawieniach przeglądarki. Na tej stronie służy do tego przycisk w nawigacji.</p></details>
+      <details><summary>Czy działają rozszerzenia z Chrome?</summary><p>W wersji 0.1.0 nie.</p></details>
+      <details><summary>Windows pokazuje ostrzeżenie przy instalacji. Dlaczego?</summary><p>SmartScreen ostrzega przed programami bez podpisu lub mało znanymi. Pobieraj instalator tylko z tej strony.</p></details>
+      <details><summary>Czy jest wersja na macOS albo Linux?</summary><p>Na razie tylko Windows.</p></details>
+    </div>
+  </section>
+
+  <section class="wrap end">
+    <h2>Gotowe na nocne przeglądanie?</h2>
+    <p class="sub" style="margin-inline:auto">Zainstaluj Kuke i otwórz pierwszą kartę.</p>
+    <a class="btn download">Pobierz na Windows</a>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 Kuke Browser</div></footer>
+
+<script>
+// ASSUMPTION: replace USER/REPO and the file name with your GitHub release.
+const DOWNLOAD_URL = 'https://github.com/USER/REPO/releases/latest/download/KukeBrowserSetup.exe';
+document.querySelectorAll('.download').forEach(link => link.href = DOWNLOAD_URL);
+
+const $ = id => document.getElementById(id);
+const tabs = document.querySelectorAll('.tab');
+tabs.forEach(tab => tab.addEventListener('click', () => {
+  tabs.forEach(t => t.classList.toggle('on', t === tab));
+  $('view-title').textContent = tab.dataset.title;
+  $('url').textContent = tab.dataset.url;
+}));
+function setMenu(open) {
+  $('drawer').classList.toggle('open', open);
+  $('menu').setAttribute('aria-expanded', open);
+}
+$('menu').addEventListener('click', () => setMenu(!$('drawer').classList.contains('open')));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+const canvas = $('sky');
+const ctx = canvas.getContext('2d');
+let width, height, stars, meteors = [], frame = 0, last = 0;
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize() {
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  width = innerWidth; height = innerHeight;
+  canvas.width = width * ratio; canvas.height = height * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  stars = Array.from({ length: Math.min(170, width / 7 | 0) }, () => ({
+    x: Math.random() * width, y: Math.random() * height,
+    r: Math.random() ** 3 * 1.5 + .3, phase: Math.random() * 6.3
+  }));
+  draw(last, 0);
+}
+function draw(time, delta) {
+  ctx.clearRect(0, 0, width, height);
+  for (const s of stars) {
+    ctx.fillStyle = `rgba(242,244,247,${.45 + .35 * Math.sin(time / 900 + s.phase)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill();
+  }
+  if (delta && Math.random() < delta / 1800) {
+    meteors.push({ x: Math.random() * width + 200, y: Math.random() * height * .4, life: 1 });
+  }
+  meteors = meteors.filter(m => m.life > 0);
+  for (const m of meteors) {
+    m.x -= delta * .5; m.y += delta * .25; m.life -= delta / 1100;
+    const tail = ctx.createLinearGradient(m.x, m.y, m.x + 110, m.y - 55);
+    tail.addColorStop(0, `rgba(242,244,247,${Math.max(m.life, 0)})`);
+    tail.addColorStop(1, 'rgba(242,244,247,0)');
+    ctx.strokeStyle = tail;
+    ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x + 110, m.y - 55); ctx.stroke();
+  }
+}
+function loop(time) {
+  draw(time, Math.min(time - last, 50));
+  last = time;
+  frame = requestAnimationFrame(loop);
+}
+function setPaused(value) {
+  paused = value;
+  cancelAnimationFrame(frame);
+  document.body.classList.toggle('paused', paused);
+  $('motion').textContent = paused ? 'Włącz animacje' : 'Zatrzymaj animacje';
+  $('motion').setAttribute('aria-pressed', paused);
+  if (!paused) { last = performance.now(); frame = requestAnimationFrame(loop); }
+}
+$('motion').addEventListener('click', () => setPaused(!paused));
+addEventListener('resize', resize);
+resize();
+setPaused(paused);
+</script>
+</body>
+</html>

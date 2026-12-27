@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "chrome",
   "description": "Uprawnienia tylko dla paska chrome, nie dla stron WWW",
-  "webviews": ["chrome"],
+  "webviews": [
+    "chrome"
+  ],
   "permissions": [
     "core:event:allow-listen",
     "core:window:allow-start-dragging",
@@ -19,6 +21,14 @@
     "allow-minimize",
     "allow-toggle-maximize",
     "allow-close-window",
-    "allow-ui-ready"
+    "allow-ui-ready",
+    "allow-zoom-step",
+    "allow-toggle-fullscreen",
+    "allow-print-page",
+    "allow-open-devtools",
+    "allow-clear-browsing-data",
+    "allow-find-in-page",
+    "allow-list-closed-tabs",
+    "allow-reopen-tab"
   ]
 }

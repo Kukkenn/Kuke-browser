@@ -92,7 +92,16 @@
     settings: page('settings'),
     updates: page('updates'),
     share: () => navigator.clipboard.writeText(address.value),
-    quit: () => invoke('close_window')
+    quit: () => invoke('close_window'),
+    print: () => invoke('print_page'),
+    devtools: () => invoke('open_devtools'),
+    clear: () => invoke('clear_browsing_data'),
+    help: page('help'),
+    about: page('about'),
+    fullscreen: () => invoke('toggle_fullscreen'),
+    zoomIn: async () => { document.querySelector('#kMenu output').textContent = await invoke('zoom_step', { delta: 1 }) + '%'; },
+    zoomOut: async () => { document.querySelector('#kMenu output').textContent = await invoke('zoom_step', { delta: -1 }) + '%'; },
+    recent: async () => { const t = await invoke('list_closed_tabs'); if (t.length) await invoke('reopen_tab', { index: 0 }); }
   };
 
   const icons = {

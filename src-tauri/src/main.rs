@@ -122,6 +122,7 @@ fn ui_ready(app: AppHandle, window: Window) {
 fn main() {
     tauri::Builder::default()
         .manage(Tabs::default())
+        .manage(tabs::MenuState::default())
         .invoke_handler(tauri::generate_handler![
             navigate,
             go_back,
@@ -135,7 +136,15 @@ fn main() {
             minimize,
             toggle_maximize,
             close_window,
-            ui_ready
+            ui_ready,
+            tabs::zoom_step,
+            tabs::toggle_fullscreen,
+            tabs::print_page,
+            tabs::open_devtools,
+            tabs::clear_browsing_data,
+            tabs::find_in_page,
+            tabs::list_closed_tabs,
+            tabs::reopen_tab
         ])
         .setup(|app| {
             let window = WindowBuilder::new(app, WINDOW_LABEL)
