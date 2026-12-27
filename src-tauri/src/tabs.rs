@@ -202,7 +202,7 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
     };
     let target = match url.clone() {
         Some(url) => WebviewUrl::External(url),
-        None => WebviewUrl::App(app_file(app)),
+        None => WebviewUrl::App(app_file(app).into()),
     };
 
     let title_app = app.clone();
@@ -246,9 +246,16 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
         LogicalPosition::new(0.0, top),
         LogicalSize::new(size.width, (size.height - top).max(0.0)),
     );
-    if let Err(e) = added {
-        lock(&state.list).tabs.retain(|t| t.id != id);
-        return Err(err(e));
+    match added {
+        Ok(view) => {
+            if let Err(e) = crate::shields::attach(app, &view) {
+                eprintln!("shields attach failed: {e}");
+            }
+        }
+        Err(e) => {
+            lock(&state.list).tabs.retain(|t| t.id != id);
+            return Err(err(e));
+        }
     }
 
     lock(&state.list).active = id;
@@ -491,4 +498,12 @@ pub async fn reopen_tab(app: tauri::AppHandle, index: Option<usize>) -> Result<(
     };
     let url: tauri::Url = tab.url.parse().map_err(|_| "invalid url")?;
     open_url(&app, url)
+}
+
+/// Stały skrypt z paczki aplikacji; frontend nie przekazuje żadnego kodu
+#[tauri::command]
+pub async fn reader_mode(app: tauri::AppHandle) -> Result<(), String> {
+    menu_active_webview(&app)?
+        .eval(include_str!("../../ui/reader.js"))
+        .map_err(|e| e.to_string())
 }

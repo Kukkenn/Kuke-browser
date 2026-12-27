@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod shields;
 mod tabs;
 
 use tauri::{
@@ -122,6 +123,7 @@ fn ui_ready(app: AppHandle, window: Window) {
 fn main() {
     tauri::Builder::default()
         .manage(Tabs::default())
+        .manage(shields::Shields::default())
         .manage(tabs::MenuState::default())
         .invoke_handler(tauri::generate_handler![
             navigate,
@@ -144,7 +146,10 @@ fn main() {
             tabs::clear_browsing_data,
             tabs::find_in_page,
             tabs::list_closed_tabs,
-            tabs::reopen_tab
+            tabs::reopen_tab,
+            tabs::reader_mode,
+            shields::shields_get,
+            shields::shields_set
         ])
         .setup(|app| {
             let window = WindowBuilder::new(app, WINDOW_LABEL)
@@ -161,6 +166,7 @@ fn main() {
                 LogicalSize::new(WINDOW_WIDTH, CHROME_HEIGHT),
             )?;
 
+            shields::load(app.handle());
             tabs::open(app.handle(), None)?;
 
             let main_window = window.clone();
