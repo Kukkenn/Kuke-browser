@@ -29,6 +29,35 @@ fn parse_address(input: &str) -> Result<Url, String> {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::parse_address;
+
+    #[test]
+    fn parses_web_addresses_and_adds_https() {
+        assert_eq!(
+            parse_address(" example.com/path ").unwrap().as_str(),
+            "https://example.com/path"
+        );
+        assert_eq!(
+            parse_address("http://example.com").unwrap().scheme(),
+            "http"
+        );
+    }
+
+    #[test]
+    fn rejects_non_web_schemes_and_invalid_addresses() {
+        for address in [
+            "javascript://alert(1)",
+            "file:///etc/passwd",
+            "data:text/html,hello",
+            "http://",
+        ] {
+            assert!(parse_address(address).is_err(), "accepted {address}");
+        }
+    }
+}
+
 #[tauri::command]
 fn navigate(app: AppHandle, url: String) -> Result<(), String> {
     let url = parse_address(&url)?;

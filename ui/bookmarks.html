@@ -1,6 +1,3 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Zakładki</title><link rel="stylesheet" href="page.css"></head>
 <body><h1>Zakładki</h1><p class="sub">Zapisane gwiazdką w pasku adresu</p><div class="card" id="list"></div>
-<script>
-const list=JSON.parse(localStorage.getItem("kuke.bookmarks")||"[]");
-document.getElementById("list").innerHTML=list.length?list.map(u=>`<div class="row"><a href="${u}">${u}</a></div>`).join(""):'<p class="empty">Brak zakładek. Kliknij gwiazdkę przy adresie strony.</p>';
-</script></body></html>
+<script src="bookmarks.js"></script></body></html>

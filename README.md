@@ -2,9 +2,9 @@
 
 # Kuke Browser
 
-**A fast, minimal desktop browser with a monochrome anime soul.**
+**Minimalna przeglądarka desktopowa z monochromatycznym interfejsem.**
 
-Kuke Browser is a personal browser built with Rust and Tauri 2, rendering pages with WebView2 (Chromium) and wrapping them in a hand-crafted dark glass interface: tabs, a pill address bar, an animated new tab page and its own mascot, Kuke. The anime girl on the new tab page moves — her hair, head and chest are animated with a WebGL mesh deformation, she blinks and breathes, and the scene reacts to the cursor.
+Kuke Browser to aplikacja Rust + Tauri 2. Strony internetowe renderuje systemowy WebView: WebView2 na Windows i WebKitGTK na Linuksie. Interfejs przeglądarki jest napisany w HTML, CSS i JavaScript.
 
 <br>
 
@@ -14,60 +14,64 @@ Kuke Browser is a personal browser built with Rust and Tauri 2, rendering pages 
 
 ---
 
-## Features
+## Dostępne funkcje
 
-- **Tabs** — full tab strip with favicons, loading state, pinned tabs, drag to reorder, right-click menu (pin, duplicate, mute, close others)
-- **Animated glass new tab** — living monochrome scene: moving anime girl (WebGL), blinking, breathing, hair sway, parallax, glass search pill, shortcuts panel and recent sites
-- **Address bar** — URL or Google search, security indicator, suggestions from history and bookmarks
-- **History, bookmarks, downloads, settings, about, help, updates** — built-in pages in the same glass style
-- **Find in page** (`Ctrl+F`), zoom, print, view source, save page
-- **Session restore**, crash recovery, incognito windows
-- **Ad & tracker blocking** on by default
-- **Mascot Kuke** reacting to what you do
+- Karty: otwieranie, przełączanie i zamykanie; pasek adresu obsługuje adresy HTTP(S) i wyszukiwanie.
+- Nowa karta z zegarem, wyszukiwarką, edytowalnymi skrótami do stron i ostatnio odwiedzanymi adresami.
+- Historia i zakładki przechowywane lokalnie w profilu WebView.
+- Grupy kart, karty pionowe, widok dzielony i przywracanie kart z zapisanych grup.
+- Panel boczny z listą „Do przeczytania”, eksportem i importem wybranych danych JSON.
+- Tryb czytania, tłumaczenie strony, czyszczenie parametrów śledzących w pasku adresu.
+- Powiększanie, drukowanie, tryb pełnoekranowy, znajdowanie tekstu na stronie i ostatnio zamknięta karta.
+- Blokowanie wybranych reklam i trackerów oraz ustawienia tarcz. Przechwytywanie żądań tarcz działa obecnie tylko z integracją WebView2 na Windows.
+- Sejf haseł z ochroną DPAPI jest dostępny wyłącznie na Windows.
 
-## Keyboard shortcuts
+Automatyczne aktualizacje, pobieranie plików z własnym menedżerem, tryb incognito, odzyskiwanie sesji po awarii, przypinanie kart i rozszerzenia nie są obecnie zaimplementowane. Ustawienie automatycznych aktualizacji jest z tego powodu nieaktywne. Przywracanie ostatnio zamkniętej karty działa tylko w bieżącym uruchomieniu aplikacji.
 
-| Shortcut | Action |
+## Skróty klawiaturowe
+
+| Skrót | Działanie |
 |---|---|
-| `Ctrl+T` | New tab |
-| `Ctrl+W` | Close tab |
-| `Ctrl+Shift+T` | Reopen closed tab |
-| `Ctrl+L` | Focus address bar |
-| `Ctrl+F` | Find in page |
-| `Ctrl+H` | History |
-| `Ctrl+D` | Bookmark page |
-| `Ctrl+N` | New window |
-| `Ctrl+Shift+N` | Incognito window |
-| `F5` / `Ctrl+R` | Reload |
-| `Alt+Left` / `Alt+Right` | Back / forward |
-| `Ctrl+Tab` | Next tab |
-| `Ctrl+1…9` | Jump to tab |
+| `Ctrl+T` | Nowa karta |
+| `Ctrl+W` | Zamknij kartę |
+| `Ctrl+Shift+T` | Przywróć ostatnio zamkniętą kartę |
+| `Ctrl+L` | Fokus na pasku adresu |
+| `Ctrl+F` | Znajdź tekst na stronie |
+| `Ctrl+Tab` | Następna karta |
+| `Ctrl+H` | Historia (gdy fokus ma interfejs przeglądarki) |
+| `Ctrl+P` | Drukuj |
+| `F11` | Przełącz pełny ekran |
+| `F12` | Narzędzia deweloperskie (jeśli dostępne w kompilacji) |
 
-## Tech stack
+## Stos technologiczny
 
-- **Rust + Tauri 2** — native shell, window and tab management
-- **WebView2 (Chromium)** — page rendering on Windows
-- **Vanilla HTML / CSS / JS** in `ui/` — no framework, glassmorphism without costly `backdrop-filter`
-- **WebGL** — mesh deformation animating the new tab character
+- **Rust + Tauri 2** — natywne okno, zarządzanie kartami i logika aplikacji.
+- **WebView2** na Windows oraz **WebKitGTK** na Linuksie — renderowanie stron.
+- **Vanilla HTML / CSS / JS** w `ui/` — bez frameworka frontendowego.
 
-## Project structure
+## Struktura projektu
 
 ```
-src-tauri/   Rust backend (Tauri)
-ui/          interface: shell, new tab, built-in pages, hero animation
-docs/        screenshots
+src-tauri/   backend Rust, konfiguracja Tauri i uprawnienia
+ui/          interfejs, nowa karta i strony wbudowane
+docs/        dokumentacja i zrzuty ekranu
 ```
 
-## Building
+## Budowanie i sprawdzanie
 
-Requirements: Rust 1.92+, Node.js, WebView2 runtime (Windows).
+Wymagany jest Rust 1.92 lub nowszy. Windows wymaga środowiska WebView2. Na Linuksie wymagane są biblioteki deweloperskie GTK/WebKitGTK potrzebne przez Tauri.
 
 ```bash
-npm install
-npm run tauri dev     # development
-npm run tauri build   # release build
+cargo run --manifest-path src-tauri/Cargo.toml
+cargo build --release --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path src-tauri/Cargo.toml
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+node --test ui/tests/*.test.cjs
 ```
 
-## License
+Frontend nie ma manifestu npm ani osobnego skryptu build/lint; pliki z `ui/` są ładowane bezpośrednio przez Tauri.
 
-MIT
+## Licencja
+
+Repozytorium nie zawiera obecnie pliku licencji.
