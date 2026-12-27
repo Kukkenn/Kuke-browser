@@ -25,6 +25,18 @@ fn main() {
         "reader_mode",
         "shields_get",
         "shields_set",
+        "set_view",
+        "open_tab_url",
+        "pw_status",
+        "pw_unlock",
+        "pw_lock",
+        "pw_list",
+        "pw_reveal",
+        "pw_save",
+        "pw_offer",
+        "pw_delete",
+        "pw_fill",
+        "pw_export",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("failed to run tauri-build");
