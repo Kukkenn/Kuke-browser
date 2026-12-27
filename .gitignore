@@ -1,0 +1,14 @@
+src-tauri/target/
+src-tauri/gen/
+skills-zip/
+reference/
+kuke-code.zip
+docs/claude-log/
+STATE.md
+CLAUDE.md
+docs/JAK-KODOWAC-Z-CLAUDE.md
+docs/SKILLS.md
+docs/PROMPT-TEMPLATE.md
+*.png
+*.ico
+*.jpg

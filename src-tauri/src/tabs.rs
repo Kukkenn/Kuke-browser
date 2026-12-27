@@ -1,0 +1,309 @@
+//! Stan kart i operacje na webview. Jedynym źródłem prawdy jest Rust.
+
+use std::{
+    collections::hash_map::RandomState,
+    hash::{BuildHasher, Hasher},
+    sync::{Mutex, MutexGuard, PoisonError},
+};
+
+use tauri::{
+    webview::WebviewBuilder, AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Url,
+    Webview, WebviewUrl, Window,
+};
+
+pub const WINDOW_LABEL: &str = "main";
+pub const CHROME_LABEL: &str = "chrome";
+pub const CHROME_HEIGHT: f64 = 80.0; // pasek kart 36 + pasek adresu 44
+const SHORTCUT_SCHEME: &str = "kuke-shortcut";
+
+/// (id, tytuł, adres, czy aktywna); krotka serializuje się bez dodatkowych zależności
+type TabInfo = (u32, String, String, bool);
+
+struct Tab {
+    id: u32,
+    title: String,
+    url: String,
+}
+
+#[derive(Default)]
+struct TabList {
+    tabs: Vec<Tab>,
+    active: u32,
+    last_id: u32,
+}
+
+pub struct Tabs {
+    list: Mutex<TabList>,
+    /// Kolejkuje otwieranie/zamykanie/przełączanie; wątek główny nigdy po nią nie sięga
+    ops: Mutex<()>,
+    token: String,
+}
+
+impl Default for Tabs {
+    fn default() -> Self {
+        // Losowy token bez zależności: RandomState ma losowe ziarno
+        let token = RandomState::new().build_hasher().finish();
+        Self {
+            list: Mutex::default(),
+            ops: Mutex::default(),
+            token: format!("t{token:016x}"),
+        }
+    }
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+fn label(id: u32) -> String {
+    format!("tab-{id}")
+}
+
+fn err(e: tauri::Error) -> String {
+    e.to_string()
+}
+
+fn main_window(app: &AppHandle) -> Result<Window, String> {
+    app.get_window(WINDOW_LABEL)
+        .ok_or_else(|| "main window not found".to_string())
+}
+
+fn webview(app: &AppHandle, label: &str) -> Result<Webview, String> {
+    app.get_webview(label)
+        .ok_or_else(|| format!("webview {label} not found"))
+}
+
+fn logical_size(window: &Window) -> Result<LogicalSize<f64>, String> {
+    let scale = window.scale_factor().map_err(err)?;
+    Ok(window.inner_size().map_err(err)?.to_logical(scale))
+}
+
+pub fn active_webview(app: &AppHandle) -> Result<Webview, String> {
+    let id = lock(&app.state::<Tabs>().list).active;
+    webview(app, &label(id))
+}
+
+pub fn emit_tabs(app: &AppHandle) {
+    let state = app.state::<Tabs>();
+    let payload: Vec<TabInfo> = {
+        let list = lock(&state.list);
+        list.tabs
+            .iter()
+            .map(|t| (t.id, t.title.clone(), t.url.clone(), t.id == list.active))
+            .collect()
+    };
+    if let Err(e) = app.emit_to(CHROME_LABEL, "tabs-changed", payload) {
+        eprintln!("emit tabs-changed failed: {e}");
+    }
+}
+
+fn update_tab(app: &AppHandle, id: u32, change: impl FnOnce(&mut Tab)) {
+    if let Some(tab) = lock(&app.state::<Tabs>().list)
+        .tabs
+        .iter_mut()
+        .find(|t| t.id == id)
+    {
+        change(tab);
+    }
+    emit_tabs(app);
+}
+
+/// Adres lokalnej pustej karty pokazujemy jako puste pole
+fn display_url(url: &Url) -> String {
+    let local = url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost");
+    if local && url.path().ends_with("/newtab.html") {
+        String::new()
+    } else {
+        url.to_string()
+    }
+}
+
+/// Skróty z treści strony wracają jako anulowana nawigacja, bez dawania stronom dostępu do IPC
+fn shortcut_script(token: &str) -> String {
+    format!(
+        r#"addEventListener("keydown", (e) => {{
+  if (!e.isTrusted || !e.ctrlKey || e.altKey || e.repeat) return;
+  const action = {{ KeyT: "new", KeyW: "close", Tab: "next", KeyL: "address" }}[e.code];
+  if (!action) return;
+  e.preventDefault();
+  location.href = "{SHORTCUT_SCHEME}://{token}/" + action;
+}}, true);"#
+    )
+}
+
+/// Tworzenie i zamykanie webview musi iść poza wątkiem głównym (deadlock na Windows)
+fn run_shortcut(app: &AppHandle, action: String) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let (active, next) = {
+            let state = app.state::<Tabs>();
+            let list = lock(&state.list);
+            let position = list.tabs.iter().position(|t| t.id == list.active);
+            let next = position.map(|i| list.tabs[(i + 1) % list.tabs.len()].id);
+            (list.active, next)
+        };
+        let result = match action.as_str() {
+            "new" => open(&app, None),
+            "close" => close(&app, active),
+            "next" => next.map_or(Ok(()), |id| switch(&app, id)),
+            "address" => focus_address(&app),
+            _ => Ok(()),
+        };
+        if let Err(e) = result {
+            eprintln!("shortcut {action} failed: {e}");
+        }
+    });
+}
+
+fn focus_address(app: &AppHandle) -> Result<(), String> {
+    webview(app, CHROME_LABEL)?.set_focus().map_err(err)?;
+    app.emit_to(CHROME_LABEL, "focus-address", ()).map_err(err)
+}
+
+/// Pokazuje kartę `id` i ukrywa pozostałe
+fn show_only(app: &AppHandle, id: u32) -> Result<(), String> {
+    let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
+        .tabs
+        .iter()
+        .map(|t| t.id)
+        .collect();
+    let active = webview(app, &label(id))?;
+    active.show().map_err(err)?;
+    for other in ids.into_iter().filter(|other| *other != id) {
+        webview(app, &label(other))?.hide().map_err(err)?;
+    }
+    active.set_focus().map_err(err)
+}
+
+/// Nowa karta; `None` to lokalna nowa karta z fokusem w polu adresu
+pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
+    let state = app.state::<Tabs>();
+    let _ops = lock(&state.ops);
+    let blank = url.is_none();
+
+    let id = {
+        let mut list = lock(&state.list);
+        list.last_id += 1;
+        list.last_id
+    };
+    let target = match url.clone() {
+        Some(url) => WebviewUrl::External(url),
+        None => WebviewUrl::App("newtab.html".into()),
+    };
+
+    let title_app = app.clone();
+    let load_app = app.clone();
+    let nav_app = app.clone();
+    let token = state.token.clone();
+    let builder = WebviewBuilder::new(label(id), target)
+        .initialization_script(shortcut_script(&state.token))
+        .on_navigation(move |url| {
+            if url.scheme() != SHORTCUT_SCHEME {
+                return true;
+            }
+            if url.host_str() == Some(token.as_str()) {
+                run_shortcut(&nav_app, url.path().trim_start_matches('/').to_string());
+            }
+            false
+        })
+        .on_document_title_changed(move |_, title| {
+            update_tab(&title_app, id, |t| t.title = title);
+        })
+        .on_page_load(move |_, payload| {
+            let url = display_url(payload.url());
+            update_tab(&load_app, id, |t| t.url = url);
+        });
+
+    // Wpis przed utworzeniem webview, żeby nie zgubić pierwszych zdarzeń strony
+    lock(&state.list).tabs.push(Tab {
+        id,
+        title: "Nowa karta".to_string(),
+        url: url.as_ref().map(Url::to_string).unwrap_or_default(),
+    });
+
+    let window = main_window(app)?;
+    let size = logical_size(&window)?;
+    let added = window.add_child(
+        builder,
+        LogicalPosition::new(0.0, CHROME_HEIGHT),
+        LogicalSize::new(size.width, (size.height - CHROME_HEIGHT).max(0.0)),
+    );
+    if let Err(e) = added {
+        lock(&state.list).tabs.retain(|t| t.id != id);
+        return Err(err(e));
+    }
+
+    lock(&state.list).active = id;
+    show_only(app, id)?;
+    emit_tabs(app);
+    if blank {
+        focus_address(app)?;
+    }
+    Ok(())
+}
+
+pub fn switch(app: &AppHandle, id: u32) -> Result<(), String> {
+    let state = app.state::<Tabs>();
+    let _ops = lock(&state.ops);
+    {
+        let mut list = lock(&state.list);
+        if !list.tabs.iter().any(|t| t.id == id) {
+            return Err(format!("tab {id} not found"));
+        }
+        list.active = id;
+    }
+    show_only(app, id)?;
+    emit_tabs(app);
+    Ok(())
+}
+
+/// Zamknięcie ostatniej karty zamyka okno
+pub fn close(app: &AppHandle, id: u32) -> Result<(), String> {
+    let state = app.state::<Tabs>();
+    let _ops = lock(&state.ops);
+    let active = {
+        let mut list = lock(&state.list);
+        let Some(index) = list.tabs.iter().position(|t| t.id == id) else {
+            return Ok(());
+        };
+        if list.tabs.len() == 1 {
+            drop(list);
+            return main_window(app)?.close().map_err(err);
+        }
+        list.tabs.remove(index);
+        if list.active == id {
+            list.active = list.tabs[index.min(list.tabs.len() - 1)].id;
+        }
+        list.active
+    };
+    show_only(app, active)?;
+    webview(app, &label(id))?.close().map_err(err)?;
+    emit_tabs(app);
+    Ok(())
+}
+
+/// Ręczny układ: chrome ma stałą wysokość, karty zajmują resztę
+pub fn layout(window: &Window) -> Result<(), String> {
+    let app = window.app_handle();
+    let size = logical_size(window)?;
+    // Minimalizacja daje rozmiar 0
+    if size.width <= 0.0 || size.height <= CHROME_HEIGHT {
+        return Ok(());
+    }
+    webview(app, CHROME_LABEL)?
+        .set_size(LogicalSize::new(size.width, CHROME_HEIGHT))
+        .map_err(err)?;
+    let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
+        .tabs
+        .iter()
+        .map(|t| t.id)
+        .collect();
+    for id in ids {
+        // Karta w trakcie tworzenia może jeszcze nie istnieć
+        if let Some(tab) = app.get_webview(&label(id)) {
+            tab.set_size(LogicalSize::new(size.width, size.height - CHROME_HEIGHT))
+                .map_err(err)?;
+        }
+    }
+    Ok(())
+}

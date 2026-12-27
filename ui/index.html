@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Kuke Browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="tabbar" data-tauri-drag-region>
+    <div id="tabs" class="tabs" role="tablist"></div>
+    <button id="new-tab" class="flat" type="button" title="Nowa karta (Ctrl+T)" aria-label="Nowa karta">+</button>
+    <div class="spacer" data-tauri-drag-region></div>
+    <button id="minimize" class="window-button" type="button" title="Minimalizuj" aria-label="Minimalizuj">
+      <svg viewBox="0 0 10 10"><path d="M0 5H10"/></svg>
+    </button>
+    <button id="maximize" class="window-button" type="button" title="Maksymalizuj" aria-label="Maksymalizuj">
+      <svg viewBox="0 0 10 10"><path class="max" d="M.5.5H9.5V9.5H.5Z"/><path class="restore" d="M.5 2.5H7.5V9.5H.5ZM2.5 2.5V.5H9.5V7.5H7.5"/></svg>
+    </button>
+    <button id="close" class="window-button close" type="button" title="Zamknij" aria-label="Zamknij">
+      <svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg>
+    </button>
+  </header>
+  <nav class="toolbar">
+    <button id="back" class="nav" type="button" title="Wstecz" aria-label="Wstecz">←</button>
+    <button id="forward" class="nav" type="button" title="Dalej" aria-label="Dalej">→</button>
+    <button id="reload" class="nav" type="button" title="Odśwież" aria-label="Odśwież">⟳</button>
+    <form id="address-form">
+      <input id="address" type="text" placeholder="Wpisz adres strony" aria-label="Adres"
+             spellcheck="false" autocomplete="off">
+    </form>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "chrome",
+  "description": "Uprawnienia tylko dla paska chrome, nie dla stron WWW",
+  "webviews": ["chrome"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "allow-navigate",
+    "allow-go-back",
+    "allow-go-forward",
+    "allow-reload",
+    "allow-new-tab",
+    "allow-close-tab",
+    "allow-switch-tab",
+    "allow-minimize",
+    "allow-toggle-maximize",
+    "allow-close-window",
+    "allow-ui-ready"
+  ]
+}

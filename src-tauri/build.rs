@@ -1,0 +1,18 @@
+fn main() {
+    // Manifest sprawia, że każda komenda wymaga jawnego uprawnienia
+    let manifest = tauri_build::AppManifest::new().commands(&[
+        "navigate",
+        "go_back",
+        "go_forward",
+        "reload",
+        "new_tab",
+        "close_tab",
+        "switch_tab",
+        "minimize",
+        "toggle_maximize",
+        "close_window",
+        "ui_ready",
+    ]);
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
+        .expect("failed to run tauri-build");
+}
