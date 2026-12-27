@@ -69,7 +69,7 @@ pixel by pixel instead of inherited from a template.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/newtab.png" alt="Kuke Browser with tabs" width="850">
+  <img src="docs/screenshots/nowa-karta-v4.png" alt="Kuke Browser with tabs" width="850">
 </p>
 
 <p align="center">
@@ -139,7 +139,7 @@ Built by [Kukkenn](https://github.com/Kukkenn)
 
 ## Screeny
 
-![Nowa karta](docs/screenshots/nowa-karta-v3.png)
+![Nowa karta](docs/screenshots/nowa-karta-v4.png)
 
 ![Menu](docs/screenshots/menu-pelne.png)
 
