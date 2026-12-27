@@ -14,7 +14,7 @@ use tauri::{
 pub const WINDOW_LABEL: &str = "main";
 pub const CHROME_LABEL: &str = "chrome";
 pub const CHROME_HEIGHT: f64 = 88.0; // pasek kart 40 + pasek adresu 48
-pub const MENU_HEIGHT: f64 = 240.0;
+pub const MENU_WIDTH: f64 = 320.0;
 const SHORTCUT_SCHEME: &str = "kuke-shortcut";
 static NEXT_FILE: Mutex<&str> = Mutex::new("newtab.html");
 fn app_file(_app: &AppHandle) -> String {
@@ -313,9 +313,8 @@ pub fn close(app: &AppHandle, id: u32) -> Result<(), String> {
 }
 
 /// Ręczny układ: chrome ma stałą wysokość, karty zajmują resztę
-pub fn chrome_height(app: &AppHandle) -> f64 {
-    if *lock(&app.state::<Tabs>().menu_open) { CHROME_HEIGHT + MENU_HEIGHT } else { CHROME_HEIGHT }
-}
+pub fn chrome_height(_app: &AppHandle) -> f64 { CHROME_HEIGHT }
+fn menu_open(app: &AppHandle) -> bool { *lock(&app.state::<Tabs>().menu_open) }
 
 pub fn set_menu_open(app: &AppHandle, open: bool) -> Result<(), String> {
     *lock(&app.state::<Tabs>().menu_open) = open;
@@ -329,9 +328,11 @@ pub fn layout(window: &Window) -> Result<(), String> {
     if size.width <= 0.0 || size.height <= top {
         return Ok(());
     }
+    let chrome_h = if menu_open(app) { size.height } else { top };
     webview(app, CHROME_LABEL)?
-        .set_size(LogicalSize::new(size.width, top))
+        .set_size(LogicalSize::new(size.width, chrome_h))
         .map_err(err)?;
+    let tab_w = if menu_open(app) { (size.width - MENU_WIDTH).max(0.0) } else { size.width };
     let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
         .tabs
         .iter()
@@ -341,7 +342,7 @@ pub fn layout(window: &Window) -> Result<(), String> {
         // Karta w trakcie tworzenia może jeszcze nie istnieć
         if let Some(tab) = app.get_webview(&label(id)) {
             tab.set_position(LogicalPosition::new(0.0, top)).map_err(err)?;
-            tab.set_size(LogicalSize::new(size.width, size.height - top))
+            tab.set_size(LogicalSize::new(tab_w, size.height - top))
                 .map_err(err)?;
         }
     }
