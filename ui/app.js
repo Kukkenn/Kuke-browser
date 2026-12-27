@@ -30,7 +30,8 @@ function element(tag, className, text) {
 
 // ZAŁOŻENIE: favicon leży pod /favicon.ico; jeśli nie, zostaje gwiazdka
 function favicon(url) {
-  const fallback = element("span", "icon", "✦");
+  const fallback = element("span", "icon", url.startsWith("http") ? "✦" : "");
+  if (!url.startsWith("http")) fallback.append(document.querySelector(".brand svg").cloneNode(true));
   if (!url.startsWith("http")) return fallback;
   const image = element("img", "icon");
   image.alt = "";
@@ -59,14 +60,23 @@ function renderTab([id, title, url, active]) {
   tab.append(favicon(url), element("span", "title", title || url), close);
   tab.addEventListener("click", () => run("switch_tab", { id }));
   tab.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") run("switch_tab", { id });
+    if (event.target === tab && event.key === "Enter") run("switch_tab", { id });
   });
   return tab;
 }
 
 function render(list) {
+  const known = new Set(tabs.map((tab) => tab[0]));
+  const focused = document.activeElement?.closest?.(".tab")?.dataset.id;
   tabs = list;
-  tabStrip.replaceChildren(...tabs.map(renderTab));
+  tabStrip.replaceChildren(...tabs.map((tab) => {
+    const node = renderTab(tab);
+    node.dataset.id = tab[0];
+    // Animacja wejścia tylko dla naprawdę nowej karty, nie przy każdej zmianie tytułu
+    if (!known.has(tab[0])) node.classList.add("enter");
+    return node;
+  }));
+  if (focused) tabStrip.querySelector(`[data-id="${focused}"]`)?.focus();
   const active = tabs.find((tab) => tab[3]);
   if (!active) return;
   const [id, , url] = active;
@@ -94,7 +104,7 @@ const shortcuts = {
 
 addEventListener("keydown", (event) => {
   const action = shortcuts[event.code];
-  if (!event.ctrlKey || event.altKey || event.repeat || !action) return;
+  if (event.defaultPrevented || !event.ctrlKey || event.altKey || event.repeat || !action) return;
   event.preventDefault();
   action();
 });
@@ -151,5 +161,3 @@ $("copy").addEventListener("click", async () => {
 });
 
 $("home").addEventListener("click", () => run("open_page", { page: "newtab" }));
-$("downloads").addEventListener("click", () => run("open_page", { page: "history" }));
-$("panel").addEventListener("click", () => $("menu").click());

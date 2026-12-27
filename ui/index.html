@@ -4,14 +4,13 @@
   <meta charset="utf-8">
   <title>Kuke Browser</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="splash.css">
 </head>
 <body>
-  <div id="splash" aria-hidden="true"><b>K</b><span>KUKE</span><i></i></div>
   <header class="tabbar" data-tauri-drag-region>
+    <span class="brand" data-tauri-drag-region><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3h4.3v18H3.5zM21 3C14 3.800 8.200 7.600 7.300 12c.900 4.400 6.700 8.200 13.700 9-4.200-2.600-6.700-5.600-6.700-9S16.800 5.600 21 3z"/></svg></span>
     <div id="tabs" class="tabs" role="tablist"></div>
-    <button id="new-tab" class="flat" type="button" title="Nowa karta (Ctrl+T)" aria-label="Nowa karta">+</button>
-    <div class="spacer" data-tauri-drag-region></div><span class="version" title="Wersja">◆ 0.1.0</span>
+    <button id="new-tab" class="flat" type="button" title="Nowa karta (Ctrl+T)" aria-label="Nowa karta"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+    <div class="spacer" data-tauri-drag-region></div>
     <button id="minimize" class="window-button" type="button" title="Minimalizuj" aria-label="Minimalizuj">
       <svg viewBox="0 0 10 10"><path d="M0 5H10"/></svg>
     </button>
@@ -34,43 +33,9 @@
       <button id="bookmark" class="inbar" type="button" title="Dodaj zakładkę" aria-label="Zakładka"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z"/></svg></button>
       <button id="copy" class="inbar" type="button" title="Kopiuj adres" aria-label="Kopiuj adres"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
     </form>
-    <button id="downloads" class="nav" type="button" title="Pobrane" aria-label="Pobrane"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
-    <button id="panel" class="nav" type="button" title="Panel boczny" aria-label="Panel boczny"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
     <button id="menu" class="nav" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </nav>
 <!-- Kuke Browser: main menu. Paste before </body> in the chrome webview. -->
-<style>
-  #kMenu{position:fixed;z-index:50;top:88px;right:0;bottom:0;width:320px;box-sizing:border-box;
-    padding:6px;overflow-y:auto;overscroll-behavior:contain;background:#10141b;color:#f2f4f7;
-    border-left:1px solid rgba(255,255,255,.09);font:13px/1.2 "Segoe UI",system-ui,sans-serif;
-    user-select:none;visibility:hidden;opacity:0;transform:translateX(16px);
-    transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1),visibility 0s .18s}
-  #kMenu.open{visibility:visible;opacity:1;transform:none;
-    transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
-  #kMenu::-webkit-scrollbar{width:8px}
-  #kMenu::-webkit-scrollbar-thumb{background:#171c25;border-radius:8px}
-  #kMenu .group+.group{margin-top:5px;padding-top:5px;border-top:1px solid rgba(255,255,255,.09)}
-  #kMenu button{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:default;border-radius:6px}
-  #kMenu .item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 10px;text-align:left}
-  #kMenu .item span{flex:1;white-space:nowrap}
-  #kMenu kbd{font:11.5px "Segoe UI",sans-serif;color:#aab3c0}
-  #kMenu svg{width:16px;height:16px;flex:none;fill:none;stroke:#aab3c0;stroke-width:1.5;
-    stroke-linecap:round;stroke-linejoin:round}
-  #kMenu button:not(:disabled):hover,#kMenu button:focus-visible{background:#171c25;outline:none}
-  #kMenu button:not(:disabled):hover svg{stroke:#f2f4f7}
-  #kMenu button:not(:disabled):active{background:#eceef1;color:#07090d}
-  #kMenu button:not(:disabled):active :is(svg,kbd){stroke:#07090d;color:#07090d}
-  #kMenu button:disabled{opacity:.38}
-  #kMenu .zoom{display:flex;align-items:center;height:36px;padding:0 4px 0 10px;gap:2px}
-  #kMenu .zoom>svg{margin-right:10px}
-  #kMenu .zoom>span{flex:1}
-  #kMenu .zoom button{display:grid;place-items:center;width:30px;height:28px}
-  #kMenu .zoom output{width:46px;text-align:center;font-variant-numeric:tabular-nums}
-  #kMenu .zoom .full{margin-left:6px}
-  html.no-anim #kMenu,html.no-anim #kMenu.open{transition:none}
-  @media (prefers-reduced-motion:reduce){#kMenu,#kMenu.open{transition:none}}
-</style>
-
 <nav id="kMenu" role="menu" aria-label="Menu główne"></nav>
 
 <script>
@@ -105,7 +70,7 @@
   };
 
   const icons = {
-    tab: 'M4 5h16v14H4zM12 9v6M9 12h6',
+    newTab: 'M4 5h16v14H4zM12 9v6M9 12h6',
     window: 'M3 5h18v14H3zM3 9h18',
     incognito: 'M3 11h18M6 11l2-6h8l2 6M10 17h4M7 14a3 3 0 100 6 3 3 0 000-6M17 14a3 3 0 100 6 3 3 0 000-6',
     history: 'M4 12a8 8 0 102.5-5.8M4 4v4h4M12 8v4l3 2',
@@ -131,15 +96,11 @@
 
   // [action, label, shortcut]
   const groups = [
-    [['newTab','Nowa karta','Ctrl+T'], ['newWindow','Nowe okno','Ctrl+N'],
-     ['incognito','Nowe okno incognito','Ctrl+Shift+N']],
-    [['history','Historia','Ctrl+H'], ['download','Pobrane','Ctrl+J'],
-     ['bookmarks','Zakładki','Ctrl+Shift+O'], ['recent','Ostatnie karty']],
+    [['newTab','Nowa karta','Ctrl+T']],
+    [['history','Historia','Ctrl+H'], ['bookmarks','Zakładki','Ctrl+Shift+O'], ['recent','Przywróć zamkniętą kartę']],
     'zoom',
-    [['find','Znajdź na stronie','Ctrl+F'], ['print','Drukuj','Ctrl+P'],
-     ['save','Zapisz stronę','Ctrl+S'], ['share','Udostępnij (kopiuj link)']],
-    [['extensions','Rozszerzenia'], ['devtools','Narzędzia programisty','F12'],
-     ['clear','Wyczyść dane przeglądania']],
+    [['print','Drukuj','Ctrl+P'], ['share','Kopiuj link']],
+    [['devtools','Narzędzia programisty','F12'], ['clear','Wyczyść dane przeglądania']],
     [['settings','Ustawienia'], ['help','Pomoc'], ['updates','Aktualizacje'],
      ['about','O programie'], ['quit','Zakończ']]
   ];
@@ -188,7 +149,8 @@
 
   async function run(action) {
     if (!actions[action]) return;
-    await setOpen(false);
+    // Powiększenie zostawia menu otwarte, żeby można było klikać kilka razy
+    if (action !== 'zoomIn' && action !== 'zoomOut') await setOpen(false);
     try { await actions[action](); }
     catch (error) { console.error(action, error); }
   }
@@ -227,8 +189,6 @@
   });
 })();
 </script>
-
-  <script src="splash.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

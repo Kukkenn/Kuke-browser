@@ -1,127 +1,70 @@
-:root {
-  --bg: #07090d;
-  --surface: #10141b;
-  --surface-2: #171c25;
-  --border: rgba(255, 255, 255, .09);
-  --text: #f2f4f7;
-  --muted: #aab3c0;
-  --primary: #eceef1;
-}
+:root{--bg:#070707;--surface:#111;--raised:#1b1b1b;--line:rgba(255,255,255,.10);--text:#f2f2f2;--muted:#ababab}
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:var(--bg);color:var(--text);font:13px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none}
+button,input{color:inherit;font:inherit;border:0;background:none}
+button{cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+.tabbar{display:flex;align-items:flex-end;height:40px;padding-left:12px}
+.brand{align-self:center;display:grid;margin-right:12px}
+.brand svg,.icon svg{fill:currentColor;stroke:none}
+.icon svg{width:14px;height:14px}
+.tabs{display:flex;gap:2px;min-width:0}
+.spacer{flex:1;align-self:stretch;min-width:40px}
+.tab{display:flex;align-items:center;gap:8px;width:220px;min-width:72px;height:32px;padding:0 4px 0 10px;border-radius:10px 10px 0 0;color:var(--muted);font-size:12px;cursor:pointer;transition:background-color .14s,color .14s}
+.tab:hover{background:#0f0f0f;color:var(--text)}
+.tab.active{background:var(--surface);color:var(--text)}
+.tab.enter{animation:tab-in .18s ease-out}
+@keyframes tab-in{from{opacity:0;transform:translateY(4px)}}
+.icon{flex:none;width:14px;height:14px;line-height:14px;text-align:center}
+.title{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tab-close,.flat{flex:none;display:grid;place-items:center;border-radius:6px;color:var(--muted)}
+.tab-close{width:22px;height:22px}
+.flat{align-self:center;width:28px;height:28px;margin-left:6px}
+.window-button{align-self:stretch;width:46px;color:var(--muted)}
+.window-button svg{width:10px;height:10px;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter}
+.window-button.close:hover{background:#ededed;color:#000}
+#maximize .restore,#maximize.maximized .max{display:none}
+#maximize.maximized .restore{display:inline}
 
-body {
-  overflow: hidden;
-  background: var(--bg);
-  color: var(--text);
-  font: 13px "Segoe UI", system-ui, sans-serif;
-  user-select: none;
-}
-
-button, input { color: var(--text); font: inherit; }
-button { border: 0; background: none; cursor: pointer; }
-button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 1px solid var(--primary); }
-
-.tabbar { display: flex; align-items: center; height: 40px; padding-left: 8px; }
-.tabs { display: flex; gap: 4px; min-width: 0; }
-.spacer { flex: 1; align-self: stretch; min-width: 40px; }
-
-.tab {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 200px;
-  min-width: 0;
-  height: 34px;
-  padding: 0 4px 0 10px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--muted);
-  cursor: pointer;
-}
-.tab:hover { background: var(--surface); }
-.tab.active { background: var(--surface-2); border-color: var(--border); color: var(--text); }
-.icon { flex: none; width: 14px; height: 14px; text-align: center; line-height: 14px; }
-.title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-
-.tab-close, .flat {
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  color: var(--muted);
-}
-.flat { margin-left: 6px; width: 28px; height: 28px; font-size: 18px; }
-.tab-close:hover, .flat:hover { background: var(--border); color: var(--text); }
-
-.window-button { width: 48px; height: 40px; color: var(--muted); }
-.window-button svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
-.window-button:hover { background: var(--surface-2); color: var(--text); }
-.window-button.close:hover { background: var(--primary); color: #000; }
-#maximize .restore, #maximize.maximized .max { display: none; }
-#maximize.maximized .restore { display: inline; }
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 48px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.nav, form {
-  height: 36px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-}
-.nav { width: 36px; font-size: 16px; color: var(--muted); }
-.nav:hover { background: var(--primary); color: #000; }
-
-form { flex: 1; display: flex; align-items: center; padding: 0 6px 0 12px; }
-input { flex: 1; height: 100%; border: 0; background: none; outline: none; }
-.lock { font-size: 11px; margin-right: 6px; }
-.inbar { width: 28px; height: 28px; border-radius: 7px; color: var(--muted); font-size: 15px; }
-.inbar:hover, .inbar.on { background: var(--border); color: var(--text); }
-.menu-panel { position: fixed; top: 92px; right: 8px; width: 260px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: rgba(16,20,27,.92); backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0,0,0,.55); animation: menu-in .18s ease-out; }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
-.menu-panel button { display: flex; justify-content: space-between; width: 100%; padding: 11px 12px; border-radius: 9px; text-align: left; }
-.menu-panel button:hover:not(:disabled) { background: var(--surface-2); }
-.menu-panel button:disabled { color: var(--muted); opacity: .55; cursor: default; }
-.menu-panel span { color: var(--muted); }
-input[aria-invalid="true"] { border-style: dashed; border-color: var(--muted); }
-
-.nav svg,.inbar svg,.lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-.nav{border-color:transparent;background:none}
-.nav:hover{background:var(--surface-2);color:var(--text)}
-.version{color:var(--muted);font-size:11px;border:1px solid var(--border);border-radius:99px;padding:3px 10px;margin-right:10px}
+.toolbar{display:flex;align-items:center;gap:6px;height:48px;padding:0 8px;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav{display:grid;place-items:center;width:32px;height:32px;border-radius:6px;color:var(--muted)}
+form{flex:1;display:flex;align-items:center;height:34px;padding:0 4px 0 14px;border:1px solid transparent;border-radius:999px;background:#070707;transition:border-color .14s}
+form:hover{border-color:var(--line)}
+form:focus-within{border-color:rgba(255,255,255,.5)}
+input{flex:1;min-width:0;height:100%;outline:0}
+input::placeholder{color:#8a8a8a}
+input[aria-invalid="true"]{text-decoration:underline wavy;text-underline-offset:4px}
+.lock{display:flex;margin-right:8px;color:var(--muted)}
+.lock[hidden]{display:none}
+.lock svg{width:14px;height:14px}
+.inbar{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;color:var(--muted)}
+.inbar.on{color:var(--text)}
 .inbar.on svg{fill:currentColor}
-/* Ruch: krótki, fizyczny, bez odbijania */
-.tab{transition:background-color .16s ease,color .16s ease,transform .16s ease;animation:tab-in .22s ease-out}
-@keyframes tab-in{from{opacity:0;transform:translateY(3px) scale(.98)}}
-.tab:active{transform:scale(.985)}
-.nav,.inbar,.flat,.tab-close{transition:background-color .14s ease,color .14s ease,transform .1s ease}
-.nav:active,.inbar:active,.flat:active{transform:scale(.92)}
-form{transition:border-color .18s ease,box-shadow .18s ease}
-form:focus-within{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(255,255,255,.05)}
-.menu-panel{animation:menu-in .2s cubic-bezier(.2,.9,.25,1)}
-body{animation:chrome-in .35s ease-out}
-@keyframes chrome-in{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Analiza Claude: skala promieni 6/10/14, karta połączona z paskiem adresu */
-body{font:13px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
-.tabbar{align-items:flex-end;height:40px}
-.tab{height:32px;border-radius:10px 10px 0 0;font-size:12px;min-width:72px;max-width:220px}
-.tab.active{background:#10141b;border-color:transparent}
-.toolbar{background:#10141b;border-bottom:1px solid rgba(255,255,255,.06)}
-form{background:#171c25;border-radius:10px}
-.nav,.inbar,.flat,.tab-close{border-radius:6px}
-.menu-panel{width:320px;border-radius:14px;background:rgba(16,20,27,.82);backdrop-filter:blur(24px);box-shadow:0 16px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
-.menu-panel button{height:36px;border-radius:6px;padding:0 12px}
-button:hover:not(:disabled){background:rgba(255,255,255,.06)}
-button:active:not(:disabled){background:rgba(255,255,255,.10);transform:scale(.96)}
-button:disabled{opacity:.35}
-:focus-visible{outline:2px solid #eceef1;outline-offset:-2px}
-.version{height:22px;padding:2px 8px;font-variant-numeric:tabular-nums}
 
+.tab-close:hover,.flat:hover,.nav:hover,.inbar:hover,.window-button:not(.close):hover{background:var(--raised);color:var(--text)}
+.nav:active,.inbar:active,.flat:active,.tab-close:active{background:#2a2a2a}
+button:focus-visible,.tab:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+
+/* Menu: pełne tło. backdrop-filter i tak nie rozmyłby strony, bo to osobny webview */
+#kMenu{position:fixed;z-index:50;top:88px;right:0;bottom:0;width:320px;padding:6px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-left:1px solid var(--line);visibility:hidden;opacity:0;transform:translateX(12px);transition:opacity .14s,transform .18s cubic-bezier(.2,.8,.2,1),visibility 0s .18s}
+#kMenu.open{visibility:visible;opacity:1;transform:none;transition:opacity .14s,transform .18s cubic-bezier(.2,.8,.2,1)}
+#kMenu::-webkit-scrollbar{width:8px}
+#kMenu::-webkit-scrollbar-thumb{background:#333;border-radius:8px}
+#kMenu .group+.group{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+#kMenu button{border-radius:6px;cursor:default}
+#kMenu .item{display:flex;align-items:center;gap:12px;width:100%;height:32px;padding:0 10px;text-align:left}
+#kMenu .item span{flex:1;white-space:nowrap}
+#kMenu kbd{font:12px "Segoe UI",sans-serif;color:var(--muted)}
+#kMenu svg{color:var(--muted)}
+#kMenu button:hover,#kMenu button:focus-visible{background:var(--raised);outline:0}
+#kMenu button:hover svg{color:var(--text)}
+#kMenu button:active,#kMenu button:active :is(svg,kbd){background:#ededed;color:#000}
+#kMenu .zoom{display:flex;align-items:center;gap:2px;height:36px;padding:0 4px 0 10px}
+#kMenu .zoom>svg{margin-right:10px}
+#kMenu .zoom>span{flex:1}
+#kMenu .zoom button{display:grid;place-items:center;width:30px;height:28px}
+#kMenu .zoom output{width:46px;text-align:center;font-variant-numeric:tabular-nums}
+#kMenu .zoom .full{margin-left:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
