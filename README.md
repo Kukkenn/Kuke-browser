@@ -136,3 +136,11 @@ kuke-browser/
 Built by [Kukkenn](https://github.com/Kukkenn)
 
 </div>
+
+## Screeny
+
+![Nowa karta](docs/screenshots/nowa-karta-v3.png)
+
+![Menu](docs/screenshots/menu-pelne.png)
+
+![Maskotka](docs/screenshots/hero-v4.png)
