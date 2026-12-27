@@ -22,6 +22,9 @@ fn main() {
         "find_in_page",
         "list_closed_tabs",
         "reopen_tab",
+        "reader_mode",
+        "shields_get",
+        "shields_set",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
         .expect("failed to run tauri-build");
