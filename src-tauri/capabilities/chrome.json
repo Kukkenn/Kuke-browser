@@ -32,6 +32,18 @@
     "allow-reopen-tab",
     "allow-reader-mode",
     "allow-shields-get",
-    "allow-shields-set"
+    "allow-shields-set",
+    "allow-set-view",
+    "allow-open-tab-url",
+    "allow-pw-status",
+    "allow-pw-unlock",
+    "allow-pw-lock",
+    "allow-pw-list",
+    "allow-pw-reveal",
+    "allow-pw-save",
+    "allow-pw-offer",
+    "allow-pw-delete",
+    "allow-pw-fill",
+    "allow-pw-export"
   ]
 }
