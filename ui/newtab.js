@@ -29,7 +29,7 @@ $("search").addEventListener("submit", (event) => {
 
 const canvas = $("sky");
 const context = canvas.getContext("2d");
-const stars = Array.from({ length: 170 }, () => ({
+const stars = Array.from({ length: 90 }, () => ({
   x: Math.random(), y: Math.random(), radius: 0.3 + Math.random() ** 3 * 1.9, depth: 0.3 + Math.random() * 0.7, phase: Math.random() * 6.28,
 }));
 let meteors = [];
@@ -52,7 +52,7 @@ function draw() {
   for (const star of stars) {
     context.globalAlpha = 0.45 + 0.35 * Math.sin(clock * 1.4 + star.phase);
     context.beginPath();
-    context.arc(star.x * innerWidth + mouseX * 26 * star.depth, star.y * innerHeight + mouseY * 18 * star.depth, star.radius, 0, 6.29);
+    context.arc(star.x * innerWidth + mouseX * 6 * star.depth, star.y * innerHeight + mouseY * 4 * star.depth, star.radius, 0, 6.29);
     context.fill();
   }
   for (const meteor of meteors) {
@@ -78,7 +78,7 @@ function tick(now) {
   clock += delta;
   if (clock >= nextMeteor) {
     meteors.push({ x: innerWidth * (0.45 + Math.random() * 0.55), y: innerHeight * Math.random() * 0.45, age: 0 });
-    nextMeteor = clock + 2.5 + Math.random() * 3.5;
+    nextMeteor = clock + 6 + Math.random() * 8;
   }
   for (const meteor of meteors) {
     meteor.age += delta;

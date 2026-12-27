@@ -42,3 +42,8 @@ h1{animation:title-in .8s .12s ease-out both}
 .tiles i{transition:transform .18s cubic-bezier(.2,.9,.25,1),background-color .18s,border-color .18s}
 .tiles a:hover i{transform:translateY(-3px);border-color:rgba(255,255,255,.22);box-shadow:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:clamp(48px,6vw,80px);font-weight:600;letter-spacing:-.025em}
+#search{height:52px}
+#query{font-size:15px}
+.tiles i{border-radius:14px}
+.tiles a:hover i{box-shadow:none;background:#171c25;border-color:rgba(255,255,255,.18);transform:none}

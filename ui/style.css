@@ -109,3 +109,18 @@ form:focus-within{border-color:rgba(255,255,255,.28);box-shadow:0 0 0 3px rgba(2
 body{animation:chrome-in .35s ease-out}
 @keyframes chrome-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Analiza Claude: skala promieni 6/10/14, karta połączona z paskiem adresu */
+body{font:13px/20px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+.tabbar{align-items:flex-end;height:40px}
+.tab{height:32px;border-radius:10px 10px 0 0;font-size:12px;min-width:72px;max-width:220px}
+.tab.active{background:#10141b;border-color:transparent}
+.toolbar{background:#10141b;border-bottom:1px solid rgba(255,255,255,.06)}
+form{background:#171c25;border-radius:10px}
+.nav,.inbar,.flat,.tab-close{border-radius:6px}
+.menu-panel{width:320px;border-radius:14px;background:rgba(16,20,27,.82);backdrop-filter:blur(24px);box-shadow:0 16px 48px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+.menu-panel button{height:36px;border-radius:6px;padding:0 12px}
+button:hover:not(:disabled){background:rgba(255,255,255,.06)}
+button:active:not(:disabled){background:rgba(255,255,255,.10);transform:scale(.96)}
+button:disabled{opacity:.35}
+:focus-visible{outline:2px solid #eceef1;outline-offset:-2px}
+.version{height:22px;padding:2px 8px;font-variant-numeric:tabular-nums}
