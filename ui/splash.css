@@ -1,0 +1,9 @@
+#splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:12px;background:#07090d;color:#f2f4f7;pointer-events:none;animation:splash-out 150ms ease 450ms forwards}
+#splash b,#splash span{animation:splash-in 220ms ease both}
+#splash b{font-size:30px}
+#splash span{letter-spacing:.4em;color:#aab3c0}
+#splash i{position:absolute;bottom:6px;width:160px;height:2px;background:#eceef1;transform-origin:left;animation:splash-bar 450ms cubic-bezier(.2,.7,.2,1) both}
+#splash.done{animation:splash-out 150ms ease forwards}
+@keyframes splash-in{from{opacity:0;transform:translateY(4px)}}
+@keyframes splash-bar{from{transform:scaleX(0)}}
+@keyframes splash-out{to{opacity:0;visibility:hidden}}

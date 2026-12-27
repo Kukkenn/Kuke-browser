@@ -1,6 +1,4 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Historia</title><link rel="stylesheet" href="page.css"></head>
-<body><h1>Historia</h1><p class="sub">Kuke Browser</p><div class="card" id="list"></div><script>
-const list=JSON.parse(localStorage.getItem("kuke.history")||"[]");
-document.getElementById("list").innerHTML=list.length?list.map(h=>`<div class="row"><a href="${h.url}">${h.url}</a><span>${new Date(h.at).toLocaleString("pl-PL")}</span></div>`).join(""):'<p class="empty">Brak odwiedzin. Otwórz jakąś stronę.</p>';
-</script>
-</body></html>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Historia</title>
+<link rel="stylesheet" href="history.css"></head><body><main>
+<header><h1>Historia</h1><button id="clear">Wyczyść wszystko</button></header>
+<div id="list"></div></main><script src="history.js"></script></body></html>

@@ -1,0 +1,6 @@
+.hero{--skin:#e9c4b8;--lash:#3a3038}
+.hero img,.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero svg{pointer-events:none}
+.lid{transform:scaleY(0);transform-box:fill-box;transform-origin:top}
+.lid .skin{fill:var(--skin)}
+.lid .lash{fill:none;stroke:var(--lash);stroke-width:2;vector-effect:non-scaling-stroke}
