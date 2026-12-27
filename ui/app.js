@@ -117,6 +117,13 @@ address.addEventListener("focus", () => address.select());
 async function start() {
   await listen("tabs-changed", ({ payload }) => render(payload));
   await listen("focus-address", focusAddress);
+  await listen("history-add", ({ payload }) => {
+    try {
+      const list = JSON.parse(localStorage.getItem("kuke.history") || "[]");
+      if (list[0]?.url !== payload) list.unshift({ url: payload, at: Date.now() });
+      localStorage.setItem("kuke.history", JSON.stringify(list.slice(0, 500)));
+    } catch {}
+  });
   await listen("maximized-changed", ({ payload }) => {
     $("maximize").classList.toggle("maximized", payload);
     $("maximize").title = payload ? "Przywróć" : "Maksymalizuj";

@@ -225,6 +225,9 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
         })
         .on_page_load(move |_, payload| {
             let url = display_url(payload.url());
+            if url.starts_with("http") {
+                let _ = load_app.emit_to(CHROME_LABEL, "history-add", url.clone());
+            }
             update_tab(&load_app, id, |t| t.url = url);
         });
 
