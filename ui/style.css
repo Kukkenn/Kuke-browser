@@ -91,3 +91,9 @@ input { flex: 1; height: 100%; border: 0; background: none; outline: none; }
 .menu-panel button:disabled { color: var(--muted); opacity: .55; cursor: default; }
 .menu-panel span { color: var(--muted); }
 input[aria-invalid="true"] { border-style: dashed; border-color: var(--muted); }
+
+.nav svg,.inbar svg,.lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.nav{border-color:transparent;background:none}
+.nav:hover{background:var(--surface-2);color:var(--text)}
+.version{color:var(--muted);font-size:11px;border:1px solid var(--border);border-radius:99px;padding:3px 10px;margin-right:10px}
+.inbar.on svg{fill:currentColor}

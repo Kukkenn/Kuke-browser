@@ -259,6 +259,7 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
 
 pub fn open_page(app: &AppHandle, page: &str) -> Result<(), String> {
     let file = match page {
+        "newtab" => "newtab.html",
         "updates" => "updates.html",
         "history" => "history.html",
         "bookmarks" => "bookmarks.html",

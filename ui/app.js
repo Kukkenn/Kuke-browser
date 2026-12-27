@@ -129,7 +129,6 @@ start();
 function bookmarks() { try { return JSON.parse(localStorage.getItem("kuke.bookmarks") || "[]"); } catch { return []; } }
 function refreshBookmark(url) {
   const on = bookmarks().includes(url);
-  $("bookmark").textContent = on ? "★" : "☆";
   $("bookmark").classList.toggle("on", on);
 }
 $("bookmark").addEventListener("click", () => {
@@ -141,7 +140,7 @@ $("bookmark").addEventListener("click", () => {
 });
 $("copy").addEventListener("click", async () => {
   if (address.value) await navigator.clipboard.writeText(address.value).catch(() => {});
-  $("copy").textContent = "✓"; setTimeout(() => $("copy").textContent = "⧉", 900);
+
 });
 let menuOpen = false;
 async function toggleMenu(open) {
@@ -155,3 +154,7 @@ $("menu-panel").addEventListener("click", (e) => {
   if (e.target.dataset.page) { run("open_page", { page: e.target.dataset.page }); toggleMenu(false); }
 });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && menuOpen) toggleMenu(false); });
+
+$("home").addEventListener("click", () => run("open_page", { page: "newtab" }));
+$("downloads").addEventListener("click", () => run("open_page", { page: "history" }));
+$("panel").addEventListener("click", () => toggleMenu(!menuOpen));

@@ -9,7 +9,7 @@
   <header class="tabbar" data-tauri-drag-region>
     <div id="tabs" class="tabs" role="tablist"></div>
     <button id="new-tab" class="flat" type="button" title="Nowa karta (Ctrl+T)" aria-label="Nowa karta">+</button>
-    <div class="spacer" data-tauri-drag-region></div>
+    <div class="spacer" data-tauri-drag-region></div><span class="version" title="Wersja">◆ 0.1.0</span>
     <button id="minimize" class="window-button" type="button" title="Minimalizuj" aria-label="Minimalizuj">
       <svg viewBox="0 0 10 10"><path d="M0 5H10"/></svg>
     </button>
@@ -21,24 +21,28 @@
     </button>
   </header>
   <nav class="toolbar">
-    <button id="back" class="nav" type="button" title="Wstecz" aria-label="Wstecz">←</button>
-    <button id="forward" class="nav" type="button" title="Dalej" aria-label="Dalej">→</button>
-    <button id="reload" class="nav" type="button" title="Odśwież" aria-label="Odśwież">⟳</button>
+    <button id="back" class="nav" type="button" title="Wstecz" aria-label="Wstecz"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="forward" class="nav" type="button" title="Dalej" aria-label="Dalej"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="reload" class="nav" type="button" title="Odśwież" aria-label="Odśwież"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6M20 3v5h-5"/></svg></button>
+    <button id="home" class="nav" type="button" title="Strona główna" aria-label="Strona główna"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg></button>
     <form id="address-form">
-      <span id="lock" class="lock" title="Połączenie szyfrowane" hidden>🔒</span>
+      <span id="lock" class="lock" title="Połączenie szyfrowane" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>
       <input id="address" type="text" placeholder="Wpisz adres strony lub szukaj" aria-label="Adres"
              spellcheck="false" autocomplete="off">
-      <button id="bookmark" class="inbar" type="button" title="Dodaj zakładkę" aria-label="Zakładka">☆</button>
-      <button id="copy" class="inbar" type="button" title="Kopiuj adres" aria-label="Kopiuj adres">⧉</button>
+      <button id="bookmark" class="inbar" type="button" title="Dodaj zakładkę" aria-label="Zakładka"><svg viewBox="0 0 24 24"><path d="M12 4l2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7z"/></svg></button>
+      <button id="copy" class="inbar" type="button" title="Kopiuj adres" aria-label="Kopiuj adres"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
     </form>
-    <button id="menu" class="nav" type="button" title="Menu" aria-label="Menu">☰</button>
+    <button id="downloads" class="nav" type="button" title="Pobrane" aria-label="Pobrane"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg></button>
+    <button id="panel" class="nav" type="button" title="Panel boczny" aria-label="Panel boczny"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
+    <button id="menu" class="nav" type="button" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </nav>
   <div id="menu-panel" class="menu-panel" hidden>
-    <button type="button" data-action="new-tab">Nowa karta <span>Ctrl+T</span></button>
-    <button type="button" data-page="history">Historia</button>
-    <button type="button" data-page="bookmarks">Zakładki</button>
-    <button type="button" data-page="settings">Ustawienia</button>
-    <button type="button" data-page="updates">Aktualizacje</button>
+    <button type="button" data-action="new-tab">+&ensp;Nowa karta <span>Ctrl+T</span></button>
+    <button type="button" disabled>◐&ensp;Tryb incognito <span>Ctrl+Shift+N</span></button>
+    <button type="button" data-page="bookmarks">▭&ensp;Zakładki <span>Ctrl+D</span></button>
+    <button type="button" data-page="history">↺&ensp;Historia <span>Ctrl+H</span></button>
+    <button type="button" data-page="settings">⚙&ensp;Ustawienia</button>
+    <button type="button" data-page="updates">✦&ensp;Aktualizacje</button>
   </div>
   <script src="app.js"></script>
 </body>
