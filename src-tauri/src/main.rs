@@ -59,6 +59,11 @@ fn reload(app: AppHandle) -> Result<(), String> {
 
 // Komendy kart są async: add_child w synchronicznej komendzie zakleszcza się na Windows
 #[tauri::command]
+fn set_menu_open(app: AppHandle, open: bool) -> Result<(), String> {
+    tabs::set_menu_open(&app, open)
+}
+
+#[tauri::command]
 async fn new_tab(app: AppHandle) -> Result<(), String> {
     tabs::open(&app, None)
 }
@@ -117,6 +122,7 @@ fn main() {
             go_back,
             go_forward,
             reload,
+            set_menu_open,
             new_tab,
             close_tab,
             switch_tab,

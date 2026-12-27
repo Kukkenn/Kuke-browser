@@ -73,6 +73,8 @@ function render(list) {
   // Nie nadpisujemy tekstu w trakcie pisania, chyba że zmieniła się karta
   if (id !== shownTabId || document.activeElement !== address) address.value = url;
   shownTabId = id;
+  $("lock").hidden = !url.startsWith("https://");
+  refreshBookmark(url);
 }
 
 function focusAddress() {
@@ -123,3 +125,32 @@ async function start() {
 }
 
 start();
+
+function bookmarks() { try { return JSON.parse(localStorage.getItem("kuke.bookmarks") || "[]"); } catch { return []; } }
+function refreshBookmark(url) {
+  const on = bookmarks().includes(url);
+  $("bookmark").textContent = on ? "★" : "☆";
+  $("bookmark").classList.toggle("on", on);
+}
+$("bookmark").addEventListener("click", () => {
+  const url = address.value.trim(); if (!url) return;
+  const list = bookmarks();
+  const next = list.includes(url) ? list.filter((u) => u !== url) : [...list, url];
+  localStorage.setItem("kuke.bookmarks", JSON.stringify(next));
+  refreshBookmark(url);
+});
+$("copy").addEventListener("click", async () => {
+  if (address.value) await navigator.clipboard.writeText(address.value).catch(() => {});
+  $("copy").textContent = "✓"; setTimeout(() => $("copy").textContent = "⧉", 900);
+});
+let menuOpen = false;
+async function toggleMenu(open) {
+  menuOpen = open;
+  $("menu-panel").hidden = !open;
+  await run("set_menu_open", { open });
+}
+$("menu").addEventListener("click", () => toggleMenu(!menuOpen));
+$("menu-panel").addEventListener("click", (e) => {
+  if (e.target.dataset.action === "new-tab") { run("new_tab"); toggleMenu(false); }
+});
+addEventListener("keydown", (e) => { if (e.key === "Escape" && menuOpen) toggleMenu(false); });

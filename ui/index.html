@@ -25,10 +25,21 @@
     <button id="forward" class="nav" type="button" title="Dalej" aria-label="Dalej">→</button>
     <button id="reload" class="nav" type="button" title="Odśwież" aria-label="Odśwież">⟳</button>
     <form id="address-form">
-      <input id="address" type="text" placeholder="Wpisz adres strony" aria-label="Adres"
+      <span id="lock" class="lock" title="Połączenie szyfrowane" hidden>🔒</span>
+      <input id="address" type="text" placeholder="Wpisz adres strony lub szukaj" aria-label="Adres"
              spellcheck="false" autocomplete="off">
+      <button id="bookmark" class="inbar" type="button" title="Dodaj zakładkę" aria-label="Zakładka">☆</button>
+      <button id="copy" class="inbar" type="button" title="Kopiuj adres" aria-label="Kopiuj adres">⧉</button>
     </form>
+    <button id="menu" class="nav" type="button" title="Menu" aria-label="Menu">☰</button>
   </nav>
+  <div id="menu-panel" class="menu-panel" hidden>
+    <button type="button" data-action="new-tab">Nowa karta <span>Ctrl+T</span></button>
+    <button type="button" disabled>Historia</button>
+    <button type="button" disabled>Zakładki</button>
+    <button type="button" disabled>Ustawienia</button>
+    <button type="button" disabled>Aktualizacje</button>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ fn main() {
         "go_back",
         "go_forward",
         "reload",
+        "set_menu_open",
         "new_tab",
         "close_tab",
         "switch_tab",

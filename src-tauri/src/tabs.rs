@@ -13,7 +13,8 @@ use tauri::{
 
 pub const WINDOW_LABEL: &str = "main";
 pub const CHROME_LABEL: &str = "chrome";
-pub const CHROME_HEIGHT: f64 = 80.0; // pasek kart 36 + pasek adresu 44
+pub const CHROME_HEIGHT: f64 = 88.0; // pasek kart 40 + pasek adresu 48
+pub const MENU_HEIGHT: f64 = 240.0;
 const SHORTCUT_SCHEME: &str = "kuke-shortcut";
 
 /// (id, tytuł, adres, czy aktywna); krotka serializuje się bez dodatkowych zależności
@@ -36,6 +37,7 @@ pub struct Tabs {
     list: Mutex<TabList>,
     /// Kolejkuje otwieranie/zamykanie/przełączanie; wątek główny nigdy po nią nie sięga
     ops: Mutex<()>,
+    menu_open: Mutex<bool>,
     token: String,
 }
 
@@ -46,6 +48,7 @@ impl Default for Tabs {
         Self {
             list: Mutex::default(),
             ops: Mutex::default(),
+            menu_open: Mutex::default(),
             token: format!("t{token:016x}"),
         }
     }
@@ -223,10 +226,11 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
 
     let window = main_window(app)?;
     let size = logical_size(&window)?;
+    let top = chrome_height(app);
     let added = window.add_child(
         builder,
-        LogicalPosition::new(0.0, CHROME_HEIGHT),
-        LogicalSize::new(size.width, (size.height - CHROME_HEIGHT).max(0.0)),
+        LogicalPosition::new(0.0, top),
+        LogicalSize::new(size.width, (size.height - top).max(0.0)),
     );
     if let Err(e) = added {
         lock(&state.list).tabs.retain(|t| t.id != id);
@@ -283,15 +287,24 @@ pub fn close(app: &AppHandle, id: u32) -> Result<(), String> {
 }
 
 /// Ręczny układ: chrome ma stałą wysokość, karty zajmują resztę
+pub fn chrome_height(app: &AppHandle) -> f64 {
+    if *lock(&app.state::<Tabs>().menu_open) { CHROME_HEIGHT + MENU_HEIGHT } else { CHROME_HEIGHT }
+}
+
+pub fn set_menu_open(app: &AppHandle, open: bool) -> Result<(), String> {
+    *lock(&app.state::<Tabs>().menu_open) = open;
+    layout(&main_window(app)?)
+}
+
 pub fn layout(window: &Window) -> Result<(), String> {
     let app = window.app_handle();
     let size = logical_size(window)?;
-    // Minimalizacja daje rozmiar 0
-    if size.width <= 0.0 || size.height <= CHROME_HEIGHT {
+    let top = chrome_height(app);
+    if size.width <= 0.0 || size.height <= top {
         return Ok(());
     }
     webview(app, CHROME_LABEL)?
-        .set_size(LogicalSize::new(size.width, CHROME_HEIGHT))
+        .set_size(LogicalSize::new(size.width, top))
         .map_err(err)?;
     let ids: Vec<u32> = lock(&app.state::<Tabs>().list)
         .tabs
@@ -301,7 +314,8 @@ pub fn layout(window: &Window) -> Result<(), String> {
     for id in ids {
         // Karta w trakcie tworzenia może jeszcze nie istnieć
         if let Some(tab) = app.get_webview(&label(id)) {
-            tab.set_size(LogicalSize::new(size.width, size.height - CHROME_HEIGHT))
+            tab.set_position(LogicalPosition::new(0.0, top)).map_err(err)?;
+            tab.set_size(LogicalSize::new(size.width, size.height - top))
                 .map_err(err)?;
         }
     }

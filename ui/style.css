@@ -22,7 +22,7 @@ button, input { color: var(--text); font: inherit; }
 button { border: 0; background: none; cursor: pointer; }
 button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 1px solid var(--primary); }
 
-.tabbar { display: flex; align-items: center; height: 36px; padding-left: 8px; }
+.tabbar { display: flex; align-items: center; height: 40px; padding-left: 8px; }
 .tabs { display: flex; gap: 4px; min-width: 0; }
 .spacer { flex: 1; align-self: stretch; min-width: 40px; }
 
@@ -32,7 +32,7 @@ button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 1px sol
   gap: 8px;
   width: 200px;
   min-width: 0;
-  height: 30px;
+  height: 34px;
   padding: 0 4px 0 10px;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -54,7 +54,7 @@ button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 1px sol
 .flat { margin-left: 6px; width: 28px; height: 28px; font-size: 18px; }
 .tab-close:hover, .flat:hover { background: var(--border); color: var(--text); }
 
-.window-button { width: 46px; height: 36px; color: var(--muted); }
+.window-button { width: 48px; height: 40px; color: var(--muted); }
 .window-button svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
 .window-button:hover { background: var(--surface-2); color: var(--text); }
 .window-button.close:hover { background: var(--primary); color: #000; }
@@ -65,20 +65,29 @@ button:focus-visible, input:focus-visible, .tab:focus-visible { outline: 1px sol
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 44px;
+  height: 48px;
   padding: 0 8px;
   border-bottom: 1px solid var(--border);
 }
 
-.nav, input {
-  height: 30px;
+.nav, form {
+  height: 36px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
 }
-.nav { width: 30px; color: var(--muted); }
+.nav { width: 36px; font-size: 16px; color: var(--muted); }
 .nav:hover { background: var(--primary); color: #000; }
 
-form { flex: 1; }
-input { width: 100%; padding: 0 12px; }
+form { flex: 1; display: flex; align-items: center; padding: 0 6px 0 12px; }
+input { flex: 1; height: 100%; border: 0; background: none; outline: none; }
+.lock { font-size: 11px; margin-right: 6px; }
+.inbar { width: 28px; height: 28px; border-radius: 7px; color: var(--muted); font-size: 15px; }
+.inbar:hover, .inbar.on { background: var(--border); color: var(--text); }
+.menu-panel { position: fixed; top: 92px; right: 8px; width: 260px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: rgba(16,20,27,.92); backdrop-filter: blur(14px); box-shadow: 0 18px 50px rgba(0,0,0,.55); animation: menu-in .18s ease-out; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
+.menu-panel button { display: flex; justify-content: space-between; width: 100%; padding: 11px 12px; border-radius: 9px; text-align: left; }
+.menu-panel button:hover:not(:disabled) { background: var(--surface-2); }
+.menu-panel button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.menu-panel span { color: var(--muted); }
 input[aria-invalid="true"] { border-style: dashed; border-color: var(--muted); }

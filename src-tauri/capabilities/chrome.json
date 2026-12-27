@@ -11,6 +11,7 @@
     "allow-go-back",
     "allow-go-forward",
     "allow-reload",
+    "allow-set-menu-open",
     "allow-new-tab",
     "allow-close-tab",
     "allow-switch-tab",
