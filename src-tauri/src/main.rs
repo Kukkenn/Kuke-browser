@@ -64,6 +64,11 @@ fn set_menu_open(app: AppHandle, open: bool) -> Result<(), String> {
 }
 
 #[tauri::command]
+async fn open_page(app: AppHandle, page: String) -> Result<(), String> {
+    tabs::open_page(&app, &page)
+}
+
+#[tauri::command]
 async fn new_tab(app: AppHandle) -> Result<(), String> {
     tabs::open(&app, None)
 }
@@ -124,6 +129,7 @@ fn main() {
             reload,
             set_menu_open,
             new_tab,
+            open_page,
             close_tab,
             switch_tab,
             minimize,

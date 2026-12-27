@@ -13,6 +13,7 @@
     "allow-reload",
     "allow-set-menu-open",
     "allow-new-tab",
+    "allow-open-page",
     "allow-close-tab",
     "allow-switch-tab",
     "allow-minimize",

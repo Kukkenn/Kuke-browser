@@ -7,6 +7,7 @@ fn main() {
         "reload",
         "set_menu_open",
         "new_tab",
+        "open_page",
         "close_tab",
         "switch_tab",
         "minimize",

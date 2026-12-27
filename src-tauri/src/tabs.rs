@@ -16,6 +16,17 @@ pub const CHROME_LABEL: &str = "chrome";
 pub const CHROME_HEIGHT: f64 = 88.0; // pasek kart 40 + pasek adresu 48
 pub const MENU_HEIGHT: f64 = 240.0;
 const SHORTCUT_SCHEME: &str = "kuke-shortcut";
+static NEXT_FILE: Mutex<&str> = Mutex::new("newtab.html");
+fn app_file(_app: &AppHandle) -> String {
+    let mut f = lock(&NEXT_FILE);
+    let file = f.to_string();
+    *f = "newtab.html";
+    file
+}
+pub fn open_file(app: &AppHandle, file: &'static str) -> Result<(), String> {
+    *lock(&NEXT_FILE) = file;
+    open(app, None)
+}
 
 /// (id, tytuł, adres, czy aktywna); krotka serializuje się bez dodatkowych zależności
 type TabInfo = (u32, String, String, bool);
@@ -191,7 +202,7 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
     };
     let target = match url.clone() {
         Some(url) => WebviewUrl::External(url),
-        None => WebviewUrl::App("newtab.html".into()),
+        None => WebviewUrl::App(app_file(app)),
     };
 
     let title_app = app.clone();
@@ -244,6 +255,17 @@ pub fn open(app: &AppHandle, url: Option<Url>) -> Result<(), String> {
         focus_address(app)?;
     }
     Ok(())
+}
+
+pub fn open_page(app: &AppHandle, page: &str) -> Result<(), String> {
+    let file = match page {
+        "updates" => "updates.html",
+        "history" => "history.html",
+        "bookmarks" => "bookmarks.html",
+        "settings" => "settings.html",
+        _ => return Err(format!("unknown page {page}")),
+    };
+    open_file(app, file)
 }
 
 pub fn switch(app: &AppHandle, id: u32) -> Result<(), String> {

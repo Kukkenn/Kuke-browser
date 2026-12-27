@@ -152,5 +152,6 @@ async function toggleMenu(open) {
 $("menu").addEventListener("click", () => toggleMenu(!menuOpen));
 $("menu-panel").addEventListener("click", (e) => {
   if (e.target.dataset.action === "new-tab") { run("new_tab"); toggleMenu(false); }
+  if (e.target.dataset.page) { run("open_page", { page: e.target.dataset.page }); toggleMenu(false); }
 });
 addEventListener("keydown", (e) => { if (e.key === "Escape" && menuOpen) toggleMenu(false); });
