@@ -1,0 +1,13 @@
+#kGroup,#kPw{position:fixed;top:88px;right:0;bottom:0;width:320px;box-sizing:border-box;padding:16px;overflow:auto;background:rgba(16,16,18,.94);border-left:1px solid rgba(255,255,255,.12);z-index:5}
+#kGroup[hidden],#kPw[hidden]{display:none}
+#kGroup button,#kGroup input,#kGroup select,#kPw select{display:block;width:100%;box-sizing:border-box;margin:4px 0;padding:7px 10px;text-align:left;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.14);border-radius:8px}
+#tabs .chip{flex:none;align-self:center;padding:2px 9px;border-radius:8px;border:2px solid var(--c);color:var(--text);font-size:12px}
+#tabs .tab.grouped{box-shadow:inset 0 -2px var(--c)}
+#tabs .tab[hidden]{display:none}
+body.vertical #tabs{position:fixed;left:0;top:88px;bottom:0;width:var(--side);box-sizing:border-box;padding:6px;flex-direction:column;overflow:hidden auto;background:var(--bg)}
+body.vertical #tabs .tab{flex:none;width:100%;min-width:0;border-radius:8px}
+body.vertical #tabs .chip{align-self:stretch}
+body.vertical #tabs .tab.grouped{box-shadow:inset 2px 0 var(--c)}
+body.compact #tabs .title,body.compact #tabs .tab-close{display:none}
+#kPw code{display:block;word-break:break-all;user-select:text}
+#kPw p{word-break:break-all}
